@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>对话 - 云策智能AI平台</title>
+  <script src="https://cdn.tailwindcss.com">
+// 手机端输入栏自适应
+function adjustInputBar() {
+  const inputBar = document.getElementById('inputBar');
+  if (!inputBar) return;
+  if (window.innerWidth < 768) {
+    inputBar.style.padding = '10px 12px';
+  } else {
+    inputBar.style.padding = '12px 24px';
+  }
+}
+window.addEventListener('resize', adjustInputBar);
+adjustInputBar();
+
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Noto Sans SC', 'sans-serif'] },
+          colors: { accent: { blue: '#00D4FF', purple: '#7B61FF' } }
+        }
+      }
+    }
+  </script>
+  
+  <style>
+    :root {
+      --bg-primary: #000000;
+      --bg-secondary: #0a0a0a;
+      --bg-card: #0f0f0f;
+      --bg-card-hover: #1a1a1a;
+      --text-primary: #ffffff;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --accent-blue: #00D4FF;
+      --accent-purple: #7B61FF;
+      --accent-gradient: linear-gradient(135deg, #00D4FF 0%, #7B61FF 100%);
+      --border-color: rgba(255, 255, 255, 0.06);
+      --border-hover: rgba(255, 255, 255, 0.12);
+      --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.4);
+      --shadow-glow: 0 0 40px rgba(0, 212, 255, 0.08);
+    }
+    [data-theme="light"] {
+      --bg-primary: #FAFAFA;
+      --bg-secondary: #F5F5F5;
+      --bg-card: #FFFFFF;
+      --bg-card-hover: #F3F4F6;
+      --text-primary: #111111;
+      --text-secondary: #1F2937;
+      --text-muted: #374151;
+      --accent-blue: #2563EB;
+      --accent-purple: #7C3AED;
+      --accent-gradient: linear-gradient(135deg, #2563EB 0%, #7C3AED 100%);
+      --border-color: rgba(0, 0, 0, 0.08);
+      --border-hover: rgba(0, 0, 0, 0.16);
+      --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.10);
+      --shadow-glow: 0 0 40px rgba(37, 99, 235, 0.10);
+    }
+    
+    * { transition-property: background-color, border-color, color; transition-duration: 0.3s; transition-timing-function: ease-in-out; }
+    
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      background-image: 
+        radial-gradient(circle at 15% 50%, rgba(0, 212, 255, 0.05) 0%, transparent 25%), 
+        radial-gradient(circle at 85% 30%, rgba(123, 97, 255, 0.05) 0%, transparent 25%);
+      font-family: 'Noto Sans SC', sans-serif;
+    }
+    [data-theme="light"] body {
+      background-image: 
+        radial-gradient(circle at 15% 50%, rgba(37, 99, 235, 0.03) 0%, transparent 25%), 
+        radial-gradient(circle at 85% 30%, rgba(124, 58, 237, 0.03) 0%, transparent 25%);
+    }
+    
+    .glass-nav {
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border-color);
+    }
+    [data-theme="light"] .glass-nav { background: rgba(255, 255, 255, 0.8); }
+    
+    .text-gradient {
+      background: var(--accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    
+    .theme-toggle { width: 48px; height: 26px; border-radius: 13px; background: var(--bg-card); border: 1px solid var(--border-color); position: relative; cursor: pointer; }
+    .theme-toggle:hover { border-color: var(--accent-blue); }
+    .theme-toggle-knob { width: 20px; height: 20px; border-radius: 50%; background: var(--accent-gradient); position: absolute; top: 2px; left: 2px; transition: transform 0.3s; display: flex; align-items: center; justify-content: center; font-size: 10px; color: white; }
+    [data-theme="light"] .theme-toggle-knob { transform: translateX(22px); }
+    .icon-sun { display: none; }
+    .icon-moon { display: flex; }
+    [data-theme="light"] .icon-sun { display: flex; }
+    [data-theme="light"] .icon-moon { display: none; }
+    
+    #chatBox::-webkit-scrollbar { width: 6px; }
+    #chatBox::-webkit-scrollbar-thumb { background: #444; border-radius: 3px; }
+    [data-theme="light"] #chatBox::-webkit-scrollbar-thumb { background: #ccc; }
+    
+    .msg-content {
+      max-width: min(95%, 800px);
+      font-size: 15px;
+      line-height: 1.7;
+      padding: 4px 0;
+    }
+    .msg-user .msg-content {
+      color: var(--accent-blue);
+    }
+    .msg-ai .msg-content {
+      color: var(--text-primary);
+    }
+    
+    .avatar {
+      width: 40px; height: 40px;
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+    .avatar-user { background: var(--accent-gradient); color: white; }
+    .avatar-ai { background: var(--bg-card); border: 1px solid var(--border-color); }
+    .avatar-img { width: 100%; height: 100%; object-fit: cover; border-radius: 14px; }
+    
+    .typing-cursor::after { content: '|'; animation: blink 1s infinite; }
+    @keyframes blink { 0%,100% { opacity: 1 } 50% { opacity: 0 } }
+    
+    .file-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(0, 212, 255, 0.08);
+      border: 1px solid rgba(0, 212, 255, 0.25);
+      border-radius: 12px; padding: 8px 14px;
+      font-size: 13px; max-width: 220px;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(0, 212, 255, 0.1);
+    }
+    [data-theme="light"] .file-pill {
+      background: rgba(37, 99, 235, 0.1);
+      border-color: rgba(37, 99, 235, 0.3);
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.1);
+    }
+    
+    .btn-gradient {
+      background: var(--accent-gradient);
+      color: white;
+      border: none;
+      border-radius: 16px;
+      padding: 14px 24px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.3s, transform 0.2s;
+      box-shadow: 0 4px 16px rgba(0, 212, 255, 0.2);
+    }
+    .btn-gradient:hover { opacity: 0.9; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(0, 212, 255, 0.3); }
+    .btn-gradient:disabled { opacity: 0.5; cursor: not-allowed; }
+    
+    .input-main {
+      flex: 1;
+      background: var(--bg-card);
+      border: 2px solid var(--border-color);
+      border-radius: 16px;
+      padding: 14px 20px;
+      font-size: 15px;
+      color: var(--text-primary);
+      outline: none;
+      font-family: 'Noto Sans SC', sans-serif;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+    .input-main:focus { border-color: var(--accent-purple); box-shadow: 0 0 16px rgba(123, 97, 255, 0.15); }
+        /* 引导脉冲动画 */
+    @keyframes suggestPulse {
+      0%, 100% { border-color: var(--accent-blue); }
+      50% { border-color: var(--accent-purple); box-shadow: 0 0 20px rgba(123, 97, 255, 0.3); }
+    }
+    .suggest-pulse {
+      animation: suggestPulse 1.5s ease-in-out 2;
+    }
+    textarea.input-main { font-family: inherit; line-height: 1.5; padding-top: 12px; }
+    .input-main::placeholder { color: var(--text-muted); }
+    
+    .upload-progress {
+      position: absolute; bottom:0; left: 0;
+      height: 2px;
+      background: var(--accent-gradient);
+      transition: width 0.3s ease; border-radius: 1px;
+    }
+  
+    /* 消息入场动画 */
+    @keyframes msgSlideIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .msg-enter { animation: msgSlideIn 0.3s ease-out; }
+    /* 上传进度条优化 */
+    .upload-progress {
+      position: absolute; bottom: -4px; left: 0;
+      height: 3px;
+      background: var(--accent-gradient);
+      transition: width 0.3s ease; border-radius: 2px;
+      box-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+    }
+  
+</style>
+</head>
+<body class="antialiased selection:bg-blue-500 selection:text-white" style="display:flex; flex-direction:column; height:100vh; overflow:hidden;">
+
+  <!-- Header -->
+  <nav class="fixed top-0 w-full z-50 glass-nav transition-all duration-300" style="border-bottom: 1px solid var(--border-color);">
+    <div class="max-w-7xl mx-auto px-6 h-20 flex justify-between items-center">
+      <div class="flex items-center gap-3">
+        <a href="/admin.html" class="flex-shrink-0 w-10 h-10 rounded-xl flex items-center justify-center">
+          <svg width="36" height="36" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="navGradC" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" style="stop-color:#00D4FF"/>
+                <stop offset="100%" style="stop-color:#7B61FF"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="50" cy="50" rx="42" ry="16" stroke="url(#navGradC)" stroke-width="2" fill="none" transform="rotate(-25 50 50)" opacity="0.8"/>
+            <ellipse cx="50" cy="50" rx="42" ry="16" stroke="url(#navGradC)" stroke-width="2" fill="none" transform="rotate(25 50 50)" opacity="0.8"/>
+            <circle cx="50" cy="50" r="16" fill="url(#navGradC)" opacity="0.9"/>
+            <circle cx="50" cy="50" r="8" fill="white" opacity="0.3"/>
+            <circle cx="42" cy="42" r="3" fill="#00D4FF"/>
+            <circle cx="58" cy="42" r="3" fill="#7B61FF"/>
+            <circle cx="50" cy="58" r="3" fill="#00D4FF"/>
+          </svg>
+        </a>
+        <div class="leading-none hidden sm:block">
+          <h1 class="font-bold text-sm lg:text-lg tracking-wide text-gradient" id="agentTitle">对话中</h1>
+          <span class="text-[10px] uppercase tracking-widest" style="color: var(--text-muted)" id="agentDesc"></span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-4">
+        <!-- 清空历史 -->
+        <button onclick="clearHistory()" class="flex-shrink-0 w-10 h-10 rounded-2xl flex items-center justify-center hover:bg-white/5 transition-all duration-300" style="color: var(--text-muted);" title="清空对话历史">
+          <i class="fa-regular fa-trash-can text-sm"></i>
+        </button>
+
+        <button onclick="toggleTheme()" class="theme-toggle" title="切换主题">
+          <div class="theme-toggle-knob">
+            <i class="fa-solid fa-sun icon-sun text-[8px]"></i>
+            <i class="fa-solid fa-moon icon-moon text-[8px]"></i>
+          </div>
+        </button>
+
+        <a href="/admin.html" class="hidden md:flex items-center gap-2 px-6 py-3 rounded-2xl hover:bg-white/5 transition-all duration-300" style="font-size: 14px; color: var(--text-secondary); border: 1px solid transparent;">
+          <i class="fa-solid fa-arrow-left" style="color: var(--accent-blue);"></i>
+          <span>返回选择</span>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Chat Container -->
+  <main class="max-w-5xl mx-auto px-4 lg:px-6" style="margin-top: 80px; margin-bottom: 100px; flex:1; overflow-y:auto; display:flex; flex-direction:column;">
+    <!-- Chat Box -->
+    <div id="chatBox" class="space-y-6 lg:space-y-8 flex-1 overflow-y-auto" style="padding: 20px 20px; display:flex; flex-direction:column;"></div>
+
+    <!-- File Preview Area -->
+    <div id="filePreviewArea" class="flex flex-wrap gap-2 mb-3 hidden"></div>
+
+    <!-- Usage Bar -->
+    <div style="position:fixed; bottom:0; left:0; right:0; background:var(--bg-primary); border-top:1px solid var(--border-color); padding:12px 16px; backdrop-filter:blur(20px); z-index:40;">
+    <form id="chatForm" class="max-w-5xl mx-auto flex gap-2 lg:gap-3">
+      <input type="file" id="fileInput" multiple class="hidden" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.jpg,.jpeg,.png,.gif,.webp,.md"/>
+      
+      <button type="button" onclick="document.getElementById('fileInput').click()" class="flex-shrink-0 w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-300 hover:scale-105" style="background: var(--bg-card); border: 2px solid var(--border-color);" title="上传文件">
+        <svg class="w-4 h-4" style="color: var(--text-muted);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/>
+        </svg>
+      </button>
+
+      <textarea id="msgInput" placeholder="输入消息，或上传文件让AI分析..." class="input-main" rows="1" style="resize:none; overflow-y:auto; min-height:48px; max-height:120px; font-size: 14px;"></textarea>
+
+      <button type="submit" id="sendBtn" class="btn-gradient flex-shrink-0 px-4 py-2.5 text-sm">
+        发送
+      </button>
+
+      <div id="uploadProgress" class="upload-progress" style="width:0%"></div>
+    </form>
+  </main>
+
+  <script>
+    let token = localStorage.getItem('token') || ''
+    let currentAgentId = null
+    let currentAgentName = ''
+    let currentAgentIcon = ''
+    let conversationId = null
+    let isStreaming = false
+    let isUploading = false
+    const pendingFiles = []
+
+    // 从 URL 获取 agent_id 和 prompt
+    const params = new URLSearchParams(window.location.search)
+    currentAgentId = params.get('agent')
+    const initPrompt = params.get('prompt')
+
+    if (!token) { location.href = '/login.html' }
+    if (!currentAgentId) { location.href = '/admin.html' }
+
+    // 如果有引导提示，设置到输入框
+    if (initPrompt) {
+      setTimeout(function() {
+        const input = document.getElementById('msgInput');
+        input.placeholder = decodeURIComponent(initPrompt) + '...';
+        input.classList.add('suggest-pulse');
+        // 3秒后移除高亮
+        setTimeout(function() { input.classList.remove('suggest-pulse'); }, 3000);
+      }, 300);
+    }
+
+    // Theme
+    function toggleTheme() {
+      const html = document.documentElement
+      const isDark = html.getAttribute('data-theme') === 'dark'
+      html.setAttribute('data-theme', isDark ? 'light' : 'dark')
+      localStorage.setItem('theme', isDark ? 'light' : 'dark')
+    }
+    if (localStorage.getItem('theme') === 'light') {
+      document.documentElement.setAttribute('data-theme', 'light')
+    }
+
+    // Scroll
+    function scrollToBottom() {
+      const box = document.getElementById('chatBox')
+      requestAnimationFrame(function() { box.scrollTop = box.scrollHeight })
+    }
+
+    // Markdown
+    function renderMarkdown(text) {
+      if (!text) return ''
+      return text
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.*?)\*/g, '<em>$1</em>')
+        .replace(/\n/g, '<br/>')
+    }
+
+    function formatSize(bytes) {
+      if (bytes < 1024) return bytes + 'B'
+      if (bytes < 1048576) return (bytes / 1024).toFixed(1) + 'KB'
+      return (bytes / 1048576).toFixed(1) + 'MB'
+    }
+
+    function fileIcon(name) {
+      const ext = name.split('.').pop().toLowerCase()
+      const map = { pdf: '📕', doc: '📘', docx: '📘', xls: '📗', xlsx: '📗', ppt: '📙', pptx: '📙', txt: '📄', csv: '📊', jpg: '🖼️', jpeg: '🖼️', png: '🖼️', gif: '🖼️', webp: '🖼️', md: '📝' }
+      return map[ext] || '📎'
+    }
+
+    // Load agent info
+    async function loadAgentInfo() {
+      try {
+        const res = await fetch('/api/agents', { headers: { 'Authorization': 'Bearer ' + token } })
+        const data = await res.json()
+        const agent = (data.agents || []).find(a => String(a.id) === String(currentAgentId))
+        if (agent) {
+          currentAgentName = agent.name
+          currentAgentIcon = '/icon' + currentAgentId + '.png'
+          document.getElementById('agentTitle').textContent = agent.name
+          document.getElementById('agentDesc').textContent = agent.description || '对话中'
+        }
+      } catch (e) { console.error(e) }
+    }
+
+    // Messages
+    function addMessage(content, type, isStreaming, fileInfo) {
+      isStreaming = isStreaming || false
+      const box = document.getElementById('chatBox')
+      const div = document.createElement('div')
+      const isUser = (type === 'user')
+
+      const nameLabel = isUser ? '八宝（我）' : (currentAgentName || 'AI助手')
+      const nameColor = isUser
+        ? (document.documentElement.getAttribute('data-theme') === 'dark' ? 'var(--accent-purple)' : '#7C3AED')
+        : (document.documentElement.getAttribute('data-theme') === 'dark' ? 'var(--accent-blue)' : '#2563EB')
+
+      let contentHtml = ''
+      if (isStreaming) {
+        contentHtml = '<span class="typing-cursor"></span>'
+      } else {
+        contentHtml = renderMarkdown(content)
+      }
+
+      let fileHtml = ''
+      if (fileInfo) {
+        fileHtml = '<div style="background:' + (isUser ? 'rgba(255,255,255,0.15)' : 'rgba(0,212,255,0.08)') + ';border:1px solid ' + (isUser ? 'rgba(255,255,255,0.2)' : 'rgba(0,212,255,0.2)') + ';border-radius:8px;padding:6px 10px;margin-bottom:8px;font-size:12px;display:flex;align-items:center;gap:6px;"><span>' + fileIcon(fileInfo.name) + '</span><span class="truncate max-w-[150px]">' + fileInfo.name + '</span><span style="opacity:0.6;">' + formatSize(fileInfo.size) + '</span></div>'
+      }
+
+      div.setAttribute('data-msg-type', type)
+      div.className = 'flex flex-col ' + (isUser ? 'items-end' : 'items-start')
+      // AI 头像（大图标）放在名字后面
+      const aiAvatarHtml = '<div class="avatar avatar-ai"><img src="' + currentAgentIcon + '" class="avatar-img" alt="AI"></div>'
+      const userAvatar = '<i class="fa-solid fa-user text-sm"></i>'
+      div.innerHTML =
+        '<div class="flex items-center gap-2 mb-1 ' + (isUser ? 'flex-row-reverse' : '') + '">' +
+          (isUser ? '<div class="avatar avatar-user">' + userAvatar + '</div>' : '') +
+          '<span class="text-xs" style="color:' + nameColor + '">' + nameLabel + '</span>' +
+          (isUser ? '' : aiAvatarHtml) +
+        '</div>' +
+        '<div class="msg-content ' + (isUser ? 'ml-auto' : '') + '">' +
+          fileHtml +
+          '<div class="msg-content-inner">' + contentHtml + '</div>' +
+        '</div>'
+
+      box.appendChild(div)
+      scrollToBottom()
+      return div
+    }
+
+    // File Handling
+    function updateFilePreview() {
+      const area = document.getElementById('filePreviewArea')
+      if (pendingFiles.length === 0) { area.classList.add('hidden'); area.innerHTML = ''; return }
+      area.classList.remove('hidden')
+      area.innerHTML = pendingFiles.map(function(f, i) {
+        return '<div class="file-pill">' +
+          fileIcon(f.name) +
+          '<span class="truncate max-w-[120px]">' + f.name + '</span>' +
+          '<span class="text-xs opacity-50">' + formatSize(f.size) + '</span>' +
+          '<span class="remove" onclick="removeFile(' + i + ')" style="cursor:pointer;opacity:0.6;" title="移除">✕</span>' +
+        '</div>'
+      }).join('')
+    }
+
+    function removeFile(idx) {
+      pendingFiles.splice(idx, 1)
+      updateFilePreview()
+      document.getElementById('fileInput').value = ''
+    }
+
+    document.getElementById('fileInput').addEventListener('change', function() {
+      const files = Array.from(this.files)
+      if (files.length === 0) return
+      files.forEach(function(f) {
+        const exists = pendingFiles.some(function(pf) { return pf.name === f.name && pf.size === f.size })
+        if (!exists) { pendingFiles.push({ file: f, file_id: null, name: f.name, size: f.size }) }
+      })
+      updateFilePreview()
+      scrollToBottom()
+      files.forEach(function(f) {
+        const existing = pendingFiles.find(function(pf) { return pf.name === f.name && pf.size === f.size && !pf.file_id })
+        if (existing) uploadFile(existing)
+      })
+      this.value = ''
+    })
+
+    async function uploadFile(fileItem) {
+      isUploading = true
+      const progressBar = document.getElementById('uploadProgress')
+      progressBar.style.width = '30%'
+      try {
+        const formData = new FormData()
+        formData.append('file', fileItem.file, fileItem.name)
+        const res = await fetch('/api/upload', {
+          method: 'POST',
+          headers: { 'Authorization': 'Bearer ' + token },
+          body: formData
+        })
+        progressBar.style.width = '80%'
+        const data = await res.json()
+        if (data.success) {
+          fileItem.file_id = data.file_id
+          progressBar.style.width = '100%'
+          setTimeout(function() { progressBar.style.width = '0%' }, 500)
+          updateFilePreview()
+        } else { throw new Error(data.error || '上传失败') }
+      } catch (err) {
+        const idx = pendingFiles.indexOf(fileItem)
+        if (idx > -1) pendingFiles.splice(idx, 1)
+        updateFilePreview()
+        addMessage('文件上传失败: ' + fileItem.name + ' - ' + (err.message || err), 'ai')
+      }
+      isUploading = false
+    }
+
+    // Chat Submit
+    // Auto-resize textarea
+    const msgInput = document.getElementById('msgInput');
+    msgInput.addEventListener('input', function() {
+      this.style.height = 'auto';
+      this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+    });
+    
+    // Handle Enter/Shift+Enter
+    msgInput.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        document.getElementById('chatForm').dispatchEvent(new Event('submit'));
+      }
+    });
+    
+    document.getElementById('chatForm').addEventListener('submit', async function(e) {
+      e.preventDefault()
+      if (isStreaming || isUploading) return
+
+      const input = document.getElementById('msgInput')
+      const msg = input.value.trim()
+      const hasFiles = pendingFiles.length > 0
+      if (!msg && !hasFiles) return
+
+      msgInput.value = ''; msgInput.style.height = 'auto'
+      isStreaming = true
+      document.getElementById('sendBtn').disabled = true
+
+      const uploadPromises = pendingFiles.filter(function(f) { return !f.file_id }).map(function(f) { return uploadFile(f) })
+      if (uploadPromises.length > 0) {
+        await Promise.all(uploadPromises)
+        const failed = pendingFiles.filter(function(f) { return !f.file_id })
+        failed.forEach(function(f) { const idx = pendingFiles.indexOf(f); if (idx > -1) pendingFiles.splice(idx, 1) })
+        updateFilePreview()
+      }
+
+      const fileIds = pendingFiles.map(function(f) { return f.file_id }).filter(Boolean)
+      const fileInfos = pendingFiles.map(function(f) { return { name: f.name, size: f.size } })
+      const userMsg = msg || (fileIds.length > 0 ? '[上传了 ' + fileInfos.length + ' 个文件]' : '')
+      addMessage(userMsg, 'user', false, fileInfos.length > 0 ? fileInfos[0] : null)
+      saveMessage('user', userMsg)
+      const sentFiles = pendingFiles.splice(0)
+      updateFilePreview()
+
+      const aiDiv = addMessage('', 'ai', true)
+
+      try {
+        const body = { message: msg || '请分析我上传的文件', conversation_id: conversationId }
+        if (fileIds.length > 0) { body.file_id = fileIds[0] }
+        const res = await fetch('/api/chat/' + currentAgentId, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+          body: JSON.stringify(body)
+        })
+        const reader = res.body.getReader()
+        const decoder = new TextDecoder()
+        let buffer = ''
+        let fullContent = ''
+        while (true) {
+          const { done, value } = await reader.read()
+          if (done) break
+          buffer += decoder.decode(value, { stream: true })
+          const lines = buffer.split('\n')
+          buffer = lines.pop() || ''
+          for (const line of lines) {
+            if (!line.startsWith('data: ')) continue
+            const jsonStr = line.slice(6).trim()
+            if (!jsonStr || jsonStr === '[DONE]') continue
+            try {
+              const data = JSON.parse(jsonStr)
+              if (data.type === 'start') { conversationId = data.conversation_id }
+              else if (data.type === 'delta') {
+                fullContent += data.content
+                // 流式阶段只显示纯文本，避免未闭合的markdown符号被渲染
+                const escaped = fullContent.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br/>')
+                aiDiv.querySelector('.msg-content-inner').innerHTML = escaped + '<span class="typing-cursor"></span>'
+                scrollToBottom()
+              } else if (data.type === 'done') {
+                fullContent = data.full_content || fullContent
+                if (data.usage) {
+                }
+              } else if (data.type === 'error') {
+                aiDiv.querySelector('.msg-content-inner').innerHTML = '<span style="color:#ef4444">' + data.content + '</span>'
+              }
+            } catch (e) {}
+          }
+        }
+        const cursor = aiDiv.querySelector('.typing-cursor')
+        if (cursor) cursor.remove()
+        aiDiv.querySelector('.msg-content-inner').innerHTML = renderMarkdown(fullContent)
+        // 保存 AI 回复到历史
+        if (fullContent) saveMessage('assistant', fullContent)
+      } catch (err) {
+        aiDiv.querySelector('.msg-content-inner').innerHTML = '<span style="color:#ef4444">请求失败: ' + err.message + '</span>'
+      }
+      isStreaming = false
+      document.getElementById('sendBtn').disabled = false
+    })
+
+    // ============ 对话历史 ============
+    // 返回 true 表示有历史消息，false 表示空历史
+    async function loadHistory() {
+      try {
+        const res = await fetch('/api/history?bot_id=' + currentAgentId, {
+          headers: { 'Authorization': 'Bearer ' + token }
+        })
+        const data = await res.json()
+        if (data.success && data.history && data.history.length > 0) {
+          data.history.forEach(function(msg) {
+            addMessage(msg.content, msg.role, false, null)
+          })
+          return true
+        }
+        return false
+      } catch (e) { console.error('加载历史失败:', e); return false }
+    }
+
+    // 显示默认欢迎语（写死，不调AI）
+    // 各智能体欢迎语按 agentId 写死，卡片描述保持一句话短介绍
+    const welcomeMessages = {
+      '1': '很多人的IP做不起来，不是因为能力不够，而是定位没找准。我是商业定位分析师，帮你梳理个人IP、找到差异化卖点。说说你现在是什么赛道，咱们一起来拆。',
+      '2': '先别急着写——你的风格其实已经藏在过去的内容里了。把你觉得最能代表自己的文字内容发给我，我帮你分析出核心特质和表达风格，帮你更清醒地认识自己。',
+      '3': '你和别人到底不一样在哪？这句话值100万。我是价值锚点定位师，帮你提炼差异化竞争策略，找到那个让人非你不可的理由。来，说说你所在的赛道和现状。',
+      '4': '一篇好文章不是写出来的，是想出来的。我是公众号写作师，从选题策划到成稿打磨，帮你输出有观点、有深度的内容。今天有什么选题想聊聊？',
+      '5': '我是小红书/小绿书文案助手，帮你写出适配平台调性的图文内容。说说你的选题或产品，咱们一起打磨出吸引人的标题和正文～',
+      '6': '别怕上镜，你的表达力可能比你想象中好得多～我是视频号口播文案师，帮你把想法变成能打动人的口播稿。想做什么主题？咱们先搭个框架试试。',
+      '7': '朋友圈不是靠发，是靠排的。我是朋友圈排班策划官，帮你规划一周的发布节奏、内容搭配，让每条朋友圈都踩在点上。你平时发圈频率怎么样？咱们先看看现状。',
+      '8': '好的朋友圈不是卖东西，是让人偷偷看了一遍又一遍。我是朋友圈灵魂写手，帮你写出有温度、有共鸣的内容，让每条圈都像一次真实的朋友交流。今天想给谁看？想说什么心情？',
+      '9': '嗨～我是你的文案风格调整师 ✨ 从强势大女主到松弛生活感，从专业导师到直球促销——你想要的风格我都能帮你调出来。先直接把内容发给我，或者告诉我想走什么路线，咱们试试看！'
+    }
+    function showWelcome() {
+      const welcomeText = welcomeMessages[String(currentAgentId)] || '你好，有什么可以帮你？'
+      addMessage(welcomeText, 'ai', false, null)
+      // 欢迎语不保存到历史（刷新页后再显示）
+    }
+
+    async function saveMessage(role, content) {
+      try {
+        await fetch('/api/history', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+          body: JSON.stringify({ bot_id: currentAgentId, role: role, content: content })
+        })
+      } catch (e) { console.error('保存消息失败:', e) }
+    }
+
+    // 清空历史
+    async function clearHistory() {
+      if (!confirm('确定清空当前智能体的所有对话历史？')) return
+      try {
+        const res = await fetch('/api/history?bot_id=' + currentAgentId, {
+          method: 'DELETE',
+          headers: { 'Authorization': 'Bearer ' + token }
+        })
+        const data = await res.json()
+        if (data.success) {
+          document.getElementById('chatBox').innerHTML = ''
+          conversationId = null
+          showWelcome()
+        }
+      } catch (e) { console.error('清空历史失败:', e) }
+    }
+
+    // Init
+    ;(async function init() {
+      await loadAgentInfo()
+      const hasHistory = await loadHistory()
+      if (!hasHistory) {
+        showWelcome()
+      }
+    })()
+  </script>
+</body>
+</html>

@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>云策智能AI平台 - 登录</title>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Noto Sans SC', 'sans-serif'] },
+          colors: { accent: { blue: '#00D4FF', purple: '#7B61FF' } }
+        }
+      }
+    }
+  </script>
+  
+  <style>
+    :root {
+      --bg-primary: #000000;
+      --bg-secondary: #0a0a0a;
+      --bg-card: #0f0f0f;
+      --bg-card-hover: #1a1a1a;
+      --text-primary: #ffffff;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --accent-blue: #00D4FF;
+      --accent-purple: #7B61FF;
+      --accent-gradient: linear-gradient(135deg, #00D4FF 0%, #7B61FF 100%);
+      --border-color: rgba(255, 255, 255, 0.06);
+      --border-hover: rgba(255, 255, 255, 0.12);
+      --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.4);
+      --shadow-glow: 0 0 40px rgba(0, 212, 255, 0.08);
+    }
+    [data-theme="light"] {
+      --bg-primary: #FAFAFA;
+      --bg-secondary: #F5F5F5;
+      --bg-card: #FFFFFF;
+      --bg-card-hover: #F9FAFB;
+      --text-primary: #111827;
+      --text-secondary: #52525B;
+      --text-muted: #71717A;
+      --accent-blue: #2563EB;
+      --accent-purple: #7C3AED;
+      --accent-gradient: linear-gradient(135deg, #2563EB 0%, #7C3AED 100%);
+      --border-color: rgba(0, 0, 0, 0.06);
+      --border-hover: rgba(0, 0, 0, 0.12);
+      --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.08);
+      --shadow-glow: 0 0 40px rgba(37, 99, 235, 0.08);
+    }
+    * { transition-property: background-color, border-color, color; transition-duration: 0.3s; transition-timing-function: ease-in-out; }
+    
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      background-image: 
+        radial-gradient(circle at 15% 50%, rgba(0, 212, 255, 0.05) 0%, transparent 25%), 
+        radial-gradient(circle at 85% 30%, rgba(123, 97, 255, 0.05) 0%, transparent 25%);
+      font-family: 'Noto Sans SC', sans-serif;
+    }
+    [data-theme="light"] body {
+      background-image: 
+        radial-gradient(circle at 15% 50%, rgba(37, 99, 235, 0.03) 0%, transparent 25%), 
+        radial-gradient(circle at 85% 30%, rgba(124, 58, 237, 0.03) 0%, transparent 25%);
+    }
+    
+    .premium-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-card);
+    }
+    .premium-card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-hover);
+      box-shadow: var(--shadow-card), var(--shadow-glow);
+    }
+    
+    .text-gradient {
+      background: var(--accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    
+    .input-field {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      outline: none;
+      transition: all 0.3s;
+    }
+    .input-field:focus {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 15px rgba(0, 212, 255, 0.15);
+    }
+    [data-theme="light"] .input-field:focus {
+      box-shadow: 0 0 15px rgba(37, 99, 235, 0.15);
+    }
+    .input-field::placeholder { color: var(--text-muted); }
+    
+    .btn-primary {
+      background: var(--accent-gradient);
+      transition: all 0.3s;
+    }
+    .btn-primary:hover {
+      box-shadow: 0 0 20px rgba(0, 212, 255, 0.4);
+      transform: translateY(-1px);
+    }
+    [data-theme="light"] .btn-primary:hover {
+      box-shadow: 0 0 20px rgba(37, 99, 235, 0.4);
+    }
+    
+    .glass-nav {
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border-color);
+    }
+    [data-theme="light"] .glass-nav { background: rgba(255, 255, 255, 0.8); }
+    
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in-up { animation: fadeInUp 0.6s ease-out; }
+
+    /* 修复浅色模式文字颜色 */
+    [data-theme="light"] .text-secondary { color: #52525B !important; }
+    [data-theme="light"] .text-muted { color: #71717A !important; }
+    [data-theme="light"] .text-white { color: #111827 !important; }
+  </style>
+</head>
+<body class="antialiased min-h-screen flex items-center justify-center p-4 selection:bg-blue-500 selection:text-white">
+
+  <!-- 导航栏 -->
+  <nav class="fixed top-0 w-full z-50 glass-nav">
+    <div class="max-w-7xl mx-auto px-6 h-16 flex justify-between items-center">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl flex items-center justify-center">
+          <svg width="32" height="32" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="navGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" style="stop-color:#00D4FF"/>
+                <stop offset="100%" style="stop-color:#7B61FF"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="50" cy="50" rx="42" ry="16" stroke="url(#navGrad1)" stroke-width="2" fill="none" transform="rotate(-25 50 50)" opacity="0.8"/>
+            <ellipse cx="50" cy="50" rx="42" ry="16" stroke="url(#navGrad1)" stroke-width="2" fill="none" transform="rotate(25 50 50)" opacity="0.8"/>
+            <circle cx="50" cy="50" r="16" fill="url(#navGrad1)" opacity="0.9"/>
+            <circle cx="50" cy="50" r="8" fill="white" opacity="0.3"/>
+            <circle cx="42" cy="42" r="3" fill="#00D4FF"/>
+            <circle cx="58" cy="42" r="3" fill="#7B61FF"/>
+            <circle cx="50" cy="58" r="3" fill="#00D4FF"/>
+          </svg>
+        </div>
+        <span class="font-bold text-lg tracking-wide text-gradient">云策智能AI平台</span>
+      </div>
+      <button onclick="toggleTheme()" class="w-9 h-9 rounded-full flex items-center justify-center transition hover:bg-white/10 text-slate-400 hover:text-white" title="切换主题">
+        <i class="fa-solid fa-sun text-sm hidden" id="themeIconLight"></i>
+        <i class="fa-solid fa-moon text-sm" id="themeIconDark"></i>
+      </button>
+    </div>
+  </nav>
+
+  <div class="premium-card rounded-2xl w-full max-w-sm p-8 z-10 animate-fade-in-up">
+    <div class="text-center mb-8">
+      <div class="w-24 h-24 mx-auto mb-6 flex items-center justify-center">
+        <svg width="96" height="96" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="loginGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color:#00D4FF"/>
+              <stop offset="100%" style="stop-color:#7B61FF"/>
+            </linearGradient>
+            <linearGradient id="loginGrad2" x1="100%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" style="stop-color:#7B61FF"/>
+              <stop offset="100%" style="stop-color:#00D4FF"/>
+            </linearGradient>
+            <radialGradient id="sphereGrad" cx="40%" cy="40%">
+              <stop offset="0%" style="stop-color:#ffffff"/>
+              <stop offset="40%" style="stop-color:#00D4FF"/>
+              <stop offset="100%" style="stop-color:#7B61FF"/>
+            </radialGradient>
+          </defs>
+          <ellipse cx="50" cy="50" rx="45" ry="18" stroke="url(#loginGrad1)" stroke-width="2.5" fill="none" transform="rotate(-30 50 50)" opacity="0.9"/>
+          <ellipse cx="50" cy="50" rx="45" ry="18" stroke="url(#loginGrad2)" stroke-width="2.5" fill="none" transform="rotate(30 50 50)" opacity="0.9"/>
+          <circle cx="50" cy="50" r="38" stroke="url(#loginGrad1)" stroke-width="1.5" fill="none" stroke-dasharray="8,5" opacity="0.6"/>
+          <circle cx="50" cy="32" r="5" fill="#00D4FF"/>
+          <circle cx="68" cy="42" r="5" fill="#7B61FF"/>
+          <circle cx="68" cy="58" r="5" fill="#00D4FF"/>
+          <circle cx="50" cy="68" r="5" fill="#7B61FF"/>
+          <circle cx="32" cy="58" r="5" fill="#00D4FF"/>
+          <circle cx="32" cy="42" r="5" fill="#7B61FF"/>
+          <g stroke="#7B61FF" stroke-width="1.2" opacity="0.35">
+            <line x1="50" y1="50" x2="50" y2="32"/>
+            <line x1="50" y1="50" x2="68" y2="42"/>
+            <line x1="50" y1="50" x2="68" y2="58"/>
+            <line x1="50" y1="50" x2="50" y2="68"/>
+            <line x1="50" y1="50" x2="32" y2="58"/>
+            <line x1="50" y1="50" x2="32" y2="42"/>
+          </g>
+          <circle cx="50" cy="50" r="20" fill="url(#sphereGrad)"/>
+          <ellipse cx="43" cy="43" rx="10" ry="8" fill="white" opacity="0.35"/>
+        </svg>
+      </div>
+      <h1 class="text-2xl font-bold text-gradient">云策智能AI平台</h1>
+      <p class="text-secondary text-sm mt-2">管理你的AI助手</p>
+    </div>
+
+    <form id="loginForm" class="space-y-5">
+      <div>
+        <label class="block text-sm font-medium text-secondary mb-2"><i class="fa-solid fa-mobile-screen mr-1"></i>手机号</label>
+        <input type="tel" id="phone" required autocomplete="tel" maxlength="11"
+          class="input-field w-full px-4 py-3 rounded-xl text-sm" placeholder="请输入手机号" pattern="[0-9]{11}">
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-secondary mb-2"><i class="fa-solid fa-lock mr-1"></i>密码</label>
+        <input type="password" id="password" required autocomplete="current-password"
+          class="input-field w-full px-4 py-3 rounded-xl text-sm" placeholder="请输入密码">
+      </div>
+      <div id="errorMsg" class="text-red-400 text-sm text-center hidden"></div>
+      <button type="submit" class="btn-primary w-full py-3 rounded-xl text-white font-medium text-sm tracking-wide">
+        <i class="fa-solid fa-right-to-bracket mr-2"></i>登 录
+      </button>
+    </form>
+
+    <div class="mt-6 text-center text-xs text-muted">
+      <span>© 云策智能AI平台</span>
+    </div>
+  </div>
+
+  <script>
+    // 主题切换
+    function initTheme() {
+      const saved = localStorage.getItem('theme') || 'dark';
+      document.documentElement.setAttribute('data-theme', saved);
+      updateThemeIcon(saved);
+    }
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme');
+      const next = current === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('theme', next);
+      updateThemeIcon(next);
+    }
+    function updateThemeIcon(theme) {
+      const iconLight = document.getElementById('themeIconLight');
+      const iconDark = document.getElementById('themeIconDark');
+      if (theme === 'light') {
+        iconLight.classList.remove('hidden');
+        iconDark.classList.add('hidden');
+      } else {
+        iconLight.classList.add('hidden');
+        iconDark.classList.remove('hidden');
+      }
+    }
+    initTheme();
+
+    // 登录逻辑
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const phone = document.getElementById('phone').value;
+      const password = document.getElementById('password').value;
+      const errorMsg = document.getElementById('errorMsg');
+      const btn = e.target.querySelector('button');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i>登录中...';
+      try {
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phone, password })
+        });
+        const data = await res.json();
+        if (data.success) {
+          localStorage.setItem('token', data.token);
+          localStorage.setItem('phone', data.phone);
+          window.location.href = '/admin.html';
+        } else {
+          errorMsg.textContent = data.message;
+          errorMsg.classList.remove('hidden');
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-right-to-bracket mr-2"></i>登 录';
+        }
+      } catch (err) {
+        errorMsg.textContent = '登录失败，请检查网络';
+        errorMsg.classList.remove('hidden');
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-right-to-bracket mr-2"></i>登 录';
+      }
+    });
+  </script>
+</body>
+</html>

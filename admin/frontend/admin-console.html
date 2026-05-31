@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>云策智能AI平台 - 后台管理</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Noto Sans SC', 'sans-serif'] },
+          colors: { accent: { blue: '#00D4FF', purple: '#7B61FF' } }
+        }
+      }
+    }
+  </script>
+  
+  <style>
+    :root {
+      --bg-primary: #000000;
+      --bg-secondary: #0a0a0a;
+      --bg-card: #0f0f0f;
+      --bg-card-hover: #1a1a1a;
+      --text-primary: #ffffff;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --accent-blue: #00D4FF;
+      --accent-purple: #7B61FF;
+      --accent-gradient: linear-gradient(135deg, #00D4FF 0%, #7B61FF 100%);
+      --border-color: rgba(255, 255, 255, 0.06);
+      --border-hover: rgba(255, 255, 255, 0.12);
+      --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.4);
+      --shadow-glow: 0 0 40px rgba(0, 212, 255, 0.08);
+      --danger: #ef4444;
+      --success: #22c55e;
+      --warning: #f59e0b;
+    }
+    [data-theme="light"] {
+      --bg-primary: #FAFAFA;
+      --bg-secondary: #F5F5F5;
+      --bg-card: #FFFFFF;
+      --bg-card-hover: #F3F4F6;
+      --text-primary: #111111;
+      --text-secondary: #374151;
+      --text-muted: #6B7280;
+      --accent-blue: #2563EB;
+      --accent-purple: #7C3AED;
+      --accent-gradient: linear-gradient(135deg, #2563EB 0%, #7C3AED 100%);
+      --border-color: rgba(0, 0, 0, 0.08);
+      --border-hover: rgba(0, 0, 0, 0.16);
+      --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.10);
+      --shadow-glow: 0 0 40px rgba(37, 99, 235, 0.10);
+    }
+    
+    * { transition-property: background-color, border-color, color; transition-duration: 0.3s; transition-timing-function: ease-in-out; }
+    
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      background-image: radial-gradient(circle at 15% 50%, rgba(0, 212, 255, 0.05) 0%, transparent 25%), radial-gradient(circle at 85% 30%, rgba(123, 97, 255, 0.05) 0%, transparent 25%);
+      font-family: 'Noto Sans SC', sans-serif;
+      min-height: 100vh;
+    }
+    [data-theme="light"] body {
+      background-image: radial-gradient(circle at 15% 50%, rgba(37, 99, 235, 0.03) 0%, transparent 25%), radial-gradient(circle at 85% 30%, rgba(124, 58, 237, 0.03) 0%, transparent 25%);
+    }
+    
+    .glass-nav {
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border-color);
+    }
+    [data-theme="light"] .glass-nav { background: rgba(255, 255, 255, 0.8); }
+    
+    .text-gradient {
+      background: var(--accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    
+    .theme-toggle { width: 48px; height: 26px; border-radius: 13px; background: var(--bg-card); border: 1px solid var(--border-color); position: relative; cursor: pointer; }
+    .theme-toggle:hover { border-color: var(--accent-blue); }
+    .theme-toggle-knob { width: 20px; height: 20px; border-radius: 50%; background: var(--accent-gradient); position: absolute; top: 2px; left: 2px; transition: transform 0.3s; display: flex; align-items: center; justify-content: center; font-size: 10px; color: white; }
+    [data-theme="light"] .theme-toggle-knob { transform: translateX(22px); }
+    .icon-sun { display: none; }
+    .icon-moon { display: flex; }
+    [data-theme="light"] .icon-sun { display: flex; }
+    [data-theme="light"] .icon-moon { display: none; }
+    
+    .premium-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      box-shadow: var(--shadow-card);
+    }
+    
+    .btn-primary {
+      background: var(--accent-gradient);
+      transition: all 0.3s;
+    }
+    .btn-primary:hover {
+      box-shadow: 0 0 20px rgba(0, 212, 255, 0.4);
+      transform: translateY(-1px);
+    }
+    [data-theme="light"] .btn-primary:hover {
+      box-shadow: 0 0 20px rgba(37, 99, 235, 0.4);
+    }
+    
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      color: var(--danger);
+      transition: all 0.3s;
+    }
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.25);
+    }
+    
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      transition: all 0.3s;
+    }
+    .btn-outline:hover {
+      border-color: var(--accent-blue);
+      color: var(--accent-blue);
+    }
+    
+    .modal-overlay {
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(8px);
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-overlay.active { display: flex; }
+    
+    .modal-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      box-shadow: var(--shadow-card), 0 0 60px rgba(0, 0, 0, 0.4);
+      width: 100%;
+      max-width: 460px;
+      animation: fadeInUp 0.3s ease-out;
+    }
+    [data-theme="light"] .modal-card {
+      box-shadow: var(--shadow-card), 0 0 30px rgba(0, 0, 0, 0.1);
+    }
+    
+    .input-field {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      outline: none;
+      transition: all 0.3s;
+    }
+    .input-field:focus {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 15px rgba(0, 212, 255, 0.15);
+    }
+    [data-theme="light"] .input-field:focus {
+      box-shadow: 0 0 15px rgba(37, 99, 235, 0.15);
+    }
+    .input-field::placeholder { color: var(--text-muted); }
+    
+    select.input-field {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2371717a' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 36px;
+    }
+    
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+    
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .status-badge.active {
+      background: rgba(34, 197, 94, 0.1);
+      color: var(--success);
+      border: 1px solid rgba(34, 197, 94, 0.2);
+    }
+    .status-badge.expired {
+      background: rgba(239, 68, 68, 0.1);
+      color: var(--danger);
+      border: 1px solid rgba(239, 68, 68, 0.2);
+    }
+    .status-badge.admin {
+      background: rgba(123, 97, 255, 0.1);
+      color: var(--accent-purple);
+      border: 1px solid rgba(123, 97, 255, 0.2);
+    }
+    
+    .tab-btn {
+      padding: 10px 20px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s;
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid transparent;
+    }
+    .tab-btn.active {
+      background: rgba(0, 212, 255, 0.1);
+      color: var(--accent-blue);
+      border-color: rgba(0, 212, 255, 0.2);
+    }
+    [data-theme="light"] .tab-btn.active {
+      background: rgba(37, 99, 235, 0.08);
+      color: var(--accent-blue);
+      border-color: rgba(37, 99, 235, 0.15);
+    }
+    .tab-btn:hover:not(.active) { color: var(--text-secondary); }
+    
+    .toast {
+      position: fixed;
+      top: 24px;
+      right: 24px;
+      z-index: 200;
+      padding: 14px 24px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 500;
+      animation: fadeInUp 0.3s ease-out;
+      display: none;
+    }
+    .toast.success { background: rgba(34, 197, 94, 0.15); border: 1px solid rgba(34, 197, 94, 0.3); color: var(--success); }
+    .toast.error { background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.3); color: var(--danger); }
+    .toast.info { background: rgba(0, 212, 255, 0.15); border: 1px solid rgba(0, 212, 255, 0.3); color: var(--accent-blue); }
+  </style>
+</head>
+<body class="antialiased selection:bg-blue-500 selection:text-white">
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <!-- 导航栏 -->
+  <nav class="fixed top-0 w-full z-50 glass-nav transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-6 h-20 flex justify-between items-center">
+      <div class="flex items-center gap-3">
+        <a href="/admin.html" class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white font-bold text-xl shadow-lg shadow-blue-500/20">
+          冯
+        </a>
+        <div class="leading-none hidden sm:block">
+          <h1 class="font-bold text-lg tracking-wide text-gradient">云策智能AI平台</h1>
+          <span style="color: var(--text-muted); font-size: 12px;">后台管理 · 用户与会员</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-4">
+        <button onclick="toggleTheme()" class="theme-toggle" title="切换主题">
+          <div class="theme-toggle-knob">
+            <i class="fa-solid fa-sun icon-sun text-[8px]"></i>
+            <i class="fa-solid fa-moon icon-moon text-[8px]"></i>
+          </div>
+        </button>
+
+        <a href="/admin.html" class="hidden md:flex items-center gap-2 px-5 py-2.5 rounded-full" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); transition: all 0.3s; font-size: 14px; color: var(--text-secondary);">
+          <i class="fa-solid fa-arrow-left" style="color: var(--accent-blue);"></i>
+          <span>智能体</span>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- 主内容区 -->
+  <main class="max-w-7xl mx-auto px-6 py-8" style="margin-top: 120px;">
+    <!-- 页头 -->
+    <div class="flex items-center justify-between mb-8">
+      <div class="flex items-center gap-4">
+        <div class="w-12 h-12 rounded-xl flex items-center justify-center" style="background: var(--accent-gradient);">
+          <i class="fa-solid fa-users-gear text-white text-lg"></i>
+        </div>
+        <div>
+          <h2 class="font-bold text-xl" style="color: var(--text-primary);">用户管理</h2>
+          <p class="text-sm" style="color: var(--text-muted);">添加、编辑、删除用户及会员信息</p>
+        </div>
+      </div>
+      <button onclick="openModal('addModal')" class="btn-primary px-6 py-3 rounded-xl text-white font-medium text-sm tracking-wide flex items-center gap-2">
+        <i class="fa-solid fa-plus"></i>
+        <span>添加用户</span>
+      </button>
+    </div>
+
+    <!-- 统计卡片 -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+      <div class="premium-card p-5">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center"><i class="fa-solid fa-users text-blue-400 text-sm"></i></div>
+          <div>
+            <div id="totalUsers" class="text-2xl font-bold" style="color: var(--text-primary);">0</div>
+            <div class="text-xs" style="color: var(--text-muted);">总用户数</div>
+          </div>
+        </div>
+      </div>
+      <div class="premium-card p-5">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-green-500/10 flex items-center justify-center"><i class="fa-solid fa-crown text-green-400 text-sm"></i></div>
+          <div>
+            <div id="activeMembers" class="text-2xl font-bold" style="color: var(--text-primary);">0</div>
+            <div class="text-xs" style="color: var(--text-muted);">有效会员</div>
+          </div>
+        </div>
+      </div>
+      <div class="premium-card p-5">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-yellow-500/10 flex items-center justify-center"><i class="fa-solid fa-calendar text-yellow-400 text-sm"></i></div>
+          <div>
+            <div id="monthlyUsers" class="text-2xl font-bold" style="color: var(--text-primary);">0</div>
+            <div class="text-xs" style="color: var(--text-muted);">月度会员</div>
+          </div>
+        </div>
+      </div>
+      <div class="premium-card p-5">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-purple-500/10 flex items-center justify-center"><i class="fa-solid fa-star text-purple-400 text-sm"></i></div>
+          <div>
+            <div id="yearlyUsers" class="text-2xl font-bold" style="color: var(--text-primary);">0</div>
+            <div class="text-xs" style="color: var(--text-muted);">年度会员</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 用户列表 -->
+    <div class="premium-card overflow-hidden">
+      <!-- 搜索栏 -->
+      <div class="p-4 border-b" style="border-color: var(--border-color);">
+        <div class="flex items-center gap-3">
+          <div class="relative flex-1 max-w-sm">
+            <i class="fa-solid fa-search absolute left-4 top-1/2 -translate-y-1/2 text-xs" style="color: var(--text-muted);"></i>
+            <input type="text" id="searchInput" oninput="filterUsers()" placeholder="搜索手机号或名称..."
+              class="input-field w-full pl-10 pr-4 py-2.5 rounded-xl text-sm">
+          </div>
+          <select id="filterStatus" onchange="filterUsers()" class="input-field px-4 py-2.5 rounded-xl text-sm">
+            <option value="all">全部用户</option>
+            <option value="active">有效会员</option>
+            <option value="expired">已过期</option>
+            <option value="none">非会员</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 表格 -->
+      <div style="overflow-x: auto;">
+        <table class="w-full text-sm">
+          <thead>
+            <tr style="border-bottom: 1px solid var(--border-color);">
+              <th class="text-left px-4 py-3 font-medium" style="color: var(--text-muted);">名称</th>
+              <th class="text-left px-4 py-3 font-medium" style="color: var(--text-muted);">手机号</th>
+              <th class="text-left px-4 py-3 font-medium" style="color: var(--text-muted);">会员类型</th>
+              <th class="text-left px-4 py-3 font-medium" style="color: var(--text-muted);">到期时间</th>
+              <th class="text-left px-4 py-3 font-medium" style="color: var(--text-muted);">剩余</th>
+              <th class="text-left px-4 py-3 font-medium" style="color: var(--text-muted);">状态</th>
+              <th class="text-left px-4 py-3 font-medium" style="color: var(--text-muted);">注册时间</th>
+              <th class="text-right px-4 py-3 font-medium" style="color: var(--text-muted);">操作</th>
+            </tr>
+          </thead>
+          <tbody id="userTableBody"></tbody>
+        </table>
+      </div>
+      <div id="emptyState" class="text-center py-12 hidden" style="color: var(--text-muted);">
+        <i class="fa-solid fa-users-slash text-3xl mb-3 block"></i>
+        <p>暂无用户数据</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- ========== 添加用户弹窗 ========== -->
+  <div id="addModal" class="modal-overlay">
+    <div class="modal-card p-8">
+      <div class="flex items-center justify-between mb-6">
+        <h3 class="text-lg font-bold" style="color: var(--text-primary);">添加新用户</h3>
+        <button onclick="closeModal('addModal')" class="w-8 h-8 rounded-full flex items-center justify-center" style="background: var(--bg-secondary); color: var(--text-muted);">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form id="addForm" class="space-y-5" onsubmit="return addUser(event)">
+        <div>
+          <label class="block text-sm font-medium mb-2" style="color: var(--text-secondary);"><i class="fa-solid fa-user mr-1"></i>用户名称</label>
+          <input type="text" id="addUsername"
+            class="input-field w-full px-4 py-3 rounded-xl text-sm" placeholder="请输入用户名称（可选）">
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-2" style="color: var(--text-secondary);"><i class="fa-solid fa-mobile-screen mr-1"></i>手机号</label>
+          <input type="tel" id="addPhone" required maxlength="11" pattern="[0-9]{11}"
+            class="input-field w-full px-4 py-3 rounded-xl text-sm" placeholder="请输入11位手机号">
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-2" style="color: var(--text-secondary);"><i class="fa-solid fa-lock mr-1"></i>登录密码</label>
+          <input type="text" id="addPassword" required minlength="6"
+            class="input-field w-full px-4 py-3 rounded-xl text-sm" placeholder="设置登录密码（至少6位）">
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-2" style="color: var(--text-secondary);"><i class="fa-solid fa-crown mr-1"></i>会员类型</label>
+          <select id="addMembershipType" onchange="toggleAddExpiry()" class="input-field w-full px-4 py-3 rounded-xl text-sm">
+            <option value="">非会员（仅注册）</option>
+            <option value="monthly">月度会员</option>
+            <option value="yearly">年度会员</option>
+          </select>
+        </div>
+        <div id="addExpiryGroup">
+          <label class="block text-sm font-medium mb-2" style="color: var(--text-secondary);"><i class="fa-solid fa-calendar-days mr-1"></i>到期日期</label>
+          <input type="date" id="addExpiry"
+            class="input-field w-full px-4 py-3 rounded-xl text-sm">
+          <p class="text-xs mt-1" style="color: var(--text-muted);">月度会员到期日 = 今天 + 30天，年度会员 = 今天 + 365天</p>
+        </div>
+        <button type="submit" class="btn-primary w-full py-3 rounded-xl text-white font-medium text-sm tracking-wide">
+          <i class="fa-solid fa-user-plus mr-2"></i>添加用户
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========== 编辑会员弹窗 ========== -->
+  <div id="editModal" class="modal-overlay">
+    <div class="modal-card p-8">
+      <div class="flex items-center justify-between mb-6">
+        <h3 class="text-lg font-bold" style="color: var(--text-primary);">编辑会员</h3>
+        <button onclick="closeModal('editModal')" class="w-8 h-8 rounded-full flex items-center justify-center" style="background: var(--bg-secondary); color: var(--text-muted);">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form id="editForm" class="space-y-5" onsubmit="return updateMembership(event)">
+        <input type="hidden" id="editUserId">
+        <div class="p-4 rounded-xl" style="background: var(--bg-secondary);">
+          <div class="text-sm font-medium" style="color: var(--text-secondary);">当前用户</div>
+          <div class="text-base font-bold mt-1" id="editUserPhone" style="color: var(--text-primary);">-</div>
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-2" style="color: var(--text-secondary);"><i class="fa-solid fa-crown mr-1"></i>会员类型</label>
+          <select id="editType" onchange="toggleEditExpiry()" class="input-field w-full px-4 py-3 rounded-xl text-sm">
+            <option value="">非会员</option>
+            <option value="monthly">月度会员</option>
+            <option value="yearly">年度会员</option>
+          </select>
+        </div>
+        <div id="editExpiryGroup">
+          <label class="block text-sm font-medium mb-2" style="color: var(--text-secondary);"><i class="fa-solid fa-calendar-days mr-1"></i>到期日期</label>
+          <input type="date" id="editExpiry"
+            class="input-field w-full px-4 py-3 rounded-xl text-sm">
+        </div>
+        <div class="flex gap-3">
+          <button type="submit" class="btn-primary flex-1 py-3 rounded-xl text-white font-medium text-sm tracking-wide">
+            <i class="fa-solid fa-floppy-disk mr-2"></i>保存修改
+          </button>
+          <button type="button" onclick="closeModal('editModal')" class="btn-outline px-6 py-3 rounded-xl text-sm font-medium">
+            取消
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========== 密码弹窗 ========== -->
+  <div id="passwordModal" class="modal-overlay">
+    <div class="modal-card p-8">
+      <div class="flex items-center justify-between mb-6">
+        <h3 class="text-lg font-bold" style="color: var(--text-primary);">重置密码</h3>
+        <button onclick="closeModal('passwordModal')" class="w-8 h-8 rounded-full flex items-center justify-center" style="background: var(--bg-secondary); color: var(--text-muted);">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form id="passwordForm" class="space-y-5" onsubmit="return resetPassword(event)">
+        <input type="hidden" id="pwUserId">
+        <div class="p-4 rounded-xl" style="background: var(--bg-secondary);">
+          <div class="text-sm font-medium" style="color: var(--text-secondary);">重置密码 - <span id="pwUserPhone" style="color: var(--text-primary);">-</span></div>
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-2" style="color: var(--text-secondary);"><i class="fa-solid fa-lock mr-1"></i>新密码</label>
+          <input type="text" id="pwNewPassword" required minlength="6"
+            class="input-field w-full px-4 py-3 rounded-xl text-sm" placeholder="至少6位字符">
+        </div>
+        <div class="flex gap-3">
+          <button type="submit" class="btn-primary flex-1 py-3 rounded-xl text-white font-medium text-sm tracking-wide">
+            <i class="fa-solid fa-key mr-2"></i>重置密码
+          </button>
+          <button type="button" onclick="closeModal('passwordModal')" class="btn-outline px-6 py-3 rounded-xl text-sm font-medium">
+            取消
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========== 删除确认弹窗 ========== -->
+  <div id="deleteModal" class="modal-overlay">
+    <div class="modal-card p-8 text-center">
+      <div class="w-16 h-16 mx-auto mb-4 rounded-full flex items-center justify-center" style="background: rgba(239, 68, 68, 0.1);">
+        <i class="fa-solid fa-triangle-exclamation text-2xl" style="color: var(--danger);"></i>
+      </div>
+      <h3 class="text-lg font-bold mb-2" style="color: var(--text-primary);">确认删除</h3>
+      <p class="text-sm mb-6" style="color: var(--text-muted);">确定要删除 <span id="deleteUserPhone" class="font-bold" style="color: var(--text-primary);"></span> 吗？此操作不可撤销。</p>
+      <input type="hidden" id="deleteUserId">
+      <div class="flex gap-3 justify-center">
+        <button onclick="confirmDelete()" class="btn-danger px-8 py-3 rounded-xl font-medium text-sm">
+          <i class="fa-solid fa-trash-can mr-2"></i>确认删除
+        </button>
+        <button onclick="closeModal('deleteModal')" class="btn-outline px-6 py-3 rounded-xl text-sm font-medium">
+          取消
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let token = localStorage.getItem('token') || ''
+    let allUsers = []
+
+    // 权限检查
+    if (!token) { location.href = '/login.html' }
+
+    // 主题切换
+    function toggleTheme() {
+      const html = document.documentElement
+      const isDark = html.getAttribute('data-theme') === 'dark'
+      html.setAttribute('data-theme', isDark ? 'light' : 'dark')
+      localStorage.setItem('theme', isDark ? 'light' : 'dark')
+    }
+    if (localStorage.getItem('theme') === 'light') {
+      document.documentElement.setAttribute('data-theme', 'light')
+    }
+
+    // Toast
+    function showToast(msg, type) {
+      const t = document.getElementById('toast')
+      t.textContent = msg
+      t.className = 'toast ' + type
+      t.style.display = 'block'
+      setTimeout(() => { t.style.display = 'none' }, 3000)
+    }
+
+    // 弹窗控制
+    function openModal(id) { document.getElementById(id).classList.add('active') }
+    function closeModal(id) { document.getElementById(id).classList.remove('active') }
+
+    // 添加弹窗 - 会员类型变更
+    function toggleAddExpiry() {
+      const type = document.getElementById('addMembershipType').value
+      const group = document.getElementById('addExpiryGroup')
+      const input = document.getElementById('addExpiry')
+      if (type) {
+        group.style.display = 'block'
+        const d = new Date()
+        d.setDate(d.getDate() + (type === 'yearly' ? 365 : 30))
+        input.value = d.toISOString().split('T')[0]
+      } else {
+        group.style.display = 'none'
+        input.value = ''
+      }
+    }
+    toggleAddExpiry()
+
+    // 编辑弹窗 - 会员类型变更
+    function toggleEditExpiry() {
+      const type = document.getElementById('editType').value
+      document.getElementById('editExpiryGroup').style.display = type ? 'block' : 'none'
+    }
+
+    // 加载用户列表
+    async function loadUsers() {
+      try {
+        const res = await fetch('/api/admin/users', { headers: { 'Authorization': 'Bearer ' + token } })
+        const data = await res.json()
+        if (!data.success) {
+          if (data.error === '无权限') { location.href = '/admin.html'; return }
+          showToast(data.error, 'error')
+          return
+        }
+        allUsers = data.users || []
+        renderUsers(allUsers)
+        updateStats(allUsers)
+      } catch (e) {
+        showToast('加载失败: ' + e.message, 'error')
+      }
+    }
+
+    // 渲染用户列表
+    function renderUsers(users) {
+      const tbody = document.getElementById('userTableBody')
+      const empty = document.getElementById('emptyState')
+      
+      if (!users.length) {
+        tbody.innerHTML = ''
+        empty.classList.remove('hidden')
+        return
+      }
+      empty.classList.add('hidden')
+
+      tbody.innerHTML = users.map(u => {
+        const isAdmin = u.role === 'admin'
+        const statusClass = isAdmin ? 'admin' : (u.is_expired ? 'expired' : (u.membership_active ? 'active' : 'none'))
+        const statusText = isAdmin ? '管理员' : (u.membership_active && !u.is_expired ? '有效' : (u.is_expired ? '已过期' : '非会员'))
+        const typeText = isAdmin ? '永久' : (u.membership_type === 'monthly' ? '月度' : (u.membership_type === 'yearly' ? '年度' : '-'))
+        const phoneDisplay = u.phone ? u.phone.replace(/(\d{3})\d{4}(\d{4})/, '$1****$2') : '-'
+        const nameDisplay = u.username || '-'
+        
+        const editBtn = isAdmin ? '' : '<button onclick="openEdit(' + u.id + ',\'' + (u.username || '') + '\',\'' + u.phone + '\',\'' + (u.membership_type || '') + '\',\'' + (u.membership_expires || '') + '\')" class="w-8 h-8 rounded-lg flex items-center justify-center" style="background: rgba(0,212,255,0.1); color: var(--accent-blue);" title="编辑会员"><i class="fa-solid fa-crown text-xs"></i></button>'
+        const pwBtn = isAdmin ? '' : '<button onclick="openPassword(' + u.id + ',\'' + u.phone + '\')" class="w-8 h-8 rounded-lg flex items-center justify-center" style="background: rgba(251,191,36,0.1); color: #f59e0b;" title="重置密码"><i class="fa-solid fa-key text-xs"></i></button>'
+        const delBtn = isAdmin ? '' : '<button onclick="openDelete(' + u.id + ',\'' + u.phone + '\')" class="w-8 h-8 rounded-lg flex items-center justify-center" style="background: rgba(239,68,68,0.1); color: var(--danger);" title="删除用户"><i class="fa-solid fa-trash-can text-xs"></i></button>'
+        const actionBtns = isAdmin ? '<span style="color: var(--text-muted);font-size:12px;">不可操作</span>' : '<div class="flex items-center justify-end gap-1.5">' + editBtn + pwBtn + delBtn + '</div>'
+        
+        return '<tr style="border-bottom: 1px solid var(--border-color);">' +
+          '<td class="px-4 py-3.5 font-medium" style="color: var(--text-primary);">' + nameDisplay + '</td>' +
+          '<td class="px-4 py-3.5 font-medium" style="color: var(--text-primary);">' + phoneDisplay + '</td>' +
+          '<td class="px-4 py-3.5">' + typeText + '</td>' +
+          '<td class="px-4 py-3.5" style="color: var(--text-secondary);">' + (u.membership_expires ? u.membership_expires.split(' ')[0] : '-') + '</td>' +
+          '<td class="px-4 py-3.5">' + (isAdmin ? '永久' : (u.days_left > 0 ? u.days_left + '天' : '-')) + '</td>' +
+          '<td class="px-4 py-3.5"><span class="status-badge ' + statusClass + '">' + statusText + '</span></td>' +
+          '<td class="px-4 py-3.5" style="color: var(--text-muted);font-size:12px;">' + (u.created_at ? u.created_at.split(' ')[0] : '-') + '</td>' +
+          '<td class="px-4 py-3.5 text-right">' + actionBtns + '</td>' +
+        '</tr>'
+      }).join('')
+    }
+
+    // 筛选用户
+    function filterUsers() {
+      const search = document.getElementById('searchInput').value.trim()
+      const status = document.getElementById('filterStatus').value
+      
+      let filtered = allUsers
+      if (search) {
+        filtered = filtered.filter(u => 
+          (u.phone && u.phone.includes(search)) ||
+          (u.username && u.username.includes(search))
+        )
+      }
+      if (status === 'active') {
+        filtered = filtered.filter(u => u.membership_active && !u.is_expired)
+      } else if (status === 'expired') {
+        filtered = filtered.filter(u => u.is_expired)
+      } else if (status === 'none') {
+        filtered = filtered.filter(u => !u.membership_type && u.role !== 'admin')
+      }
+      
+      renderUsers(filtered)
+    }
+
+    // 更新统计
+    function updateStats(users) {
+      const total = users.length
+      const active = users.filter(u => u.membership_active && !u.is_expired && u.role !== 'admin').length
+      const monthly = users.filter(u => u.membership_type === 'monthly' && u.role !== 'admin').length
+      const yearly = users.filter(u => u.membership_type === 'yearly' && u.role !== 'admin').length
+      document.getElementById('totalUsers').textContent = total
+      document.getElementById('activeMembers').textContent = active
+      document.getElementById('monthlyUsers').textContent = monthly
+      document.getElementById('yearlyUsers').textContent = yearly
+    }
+
+    // 添加用户
+    async function addUser(e) {
+      e.preventDefault()
+      const phone = document.getElementById('addPhone').value
+      const password = document.getElementById('addPassword').value
+      const username = document.getElementById('addUsername').value.trim()
+      const type = document.getElementById('addMembershipType').value
+      const expiry = document.getElementById('addExpiry').value
+      const btn = e.target.querySelector('button')
+      
+      if (!/^\d{11}$/.test(phone)) { showToast('请输入正确的11位手机号', 'error'); return false }
+      
+      btn.disabled = true
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i>添加中...'
+      
+      try {
+        const res = await fetch('/api/admin/users', {
+          method: 'POST',
+          headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            phone,
+            password,
+            username: username || null,
+            membership_type: type || null,
+            membership_expires: expiry ? expiry + ' 23:59:59' : null
+          })
+        })
+        const data = await res.json()
+        if (data.success) {
+          showToast('✅ 用户添加成功！手机号: ' + phone, 'success')
+          closeModal('addModal')
+          document.getElementById('addForm').reset()
+          toggleAddExpiry()
+          await loadUsers()
+        } else {
+          showToast(data.error || '添加失败', 'error')
+        }
+      } catch (e) {
+        showToast('添加失败: ' + e.message, 'error')
+      }
+      
+      btn.disabled = false
+      btn.innerHTML = '<i class="fa-solid fa-user-plus mr-2"></i>添加用户'
+      return false
+    }
+
+    // 编辑会员
+    function openEdit(id, username, phone, type, expiry) {
+      document.getElementById('editUserId').value = id
+      document.getElementById('editUserPhone').textContent = (username || '') + ' ' + phone.replace(/(\d{3})\d{4}(\d{4})/, '$1****$2')
+      document.getElementById('editType').value = type || ''
+      document.getElementById('editExpiry').value = expiry ? expiry.split(' ')[0] : ''
+      toggleEditExpiry()
+      openModal('editModal')
+    }
+
+    async function updateMembership(e) {
+      e.preventDefault()
+      const id = document.getElementById('editUserId').value
+      const type = document.getElementById('editType').value
+      const expiry = document.getElementById('editExpiry').value
+      const btn = e.target.querySelector('button[type="submit"]')
+      
+      btn.disabled = true
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i>保存中...'
+      
+      try {
+        const res = await fetch('/api/admin/users/' + id + '/membership', {
+          method: 'PUT',
+          headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            membership_type: type || null,
+            membership_expires: expiry ? expiry + ' 23:59:59' : null
+          })
+        })
+        const data = await res.json()
+        if (data.success) {
+          showToast('✅ 会员信息已更新', 'success')
+          closeModal('editModal')
+          await loadUsers()
+        } else {
+          showToast(data.error || '更新失败', 'error')
+        }
+      } catch (e) {
+        showToast('更新失败: ' + e.message, 'error')
+      }
+      
+      btn.disabled = false
+      btn.innerHTML = '<i class="fa-solid fa-floppy-disk mr-2"></i>保存修改'
+      return false
+    }
+
+    // 重置密码
+    function openPassword(id, phone) {
+      document.getElementById('pwUserId').value = id
+      document.getElementById('pwUserPhone').textContent = phone.replace(/(\d{3})\d{4}(\d{4})/, '$1****$2')
+      document.getElementById('pwNewPassword').value = ''
+      openModal('passwordModal')
+    }
+
+    async function resetPassword(e) {
+      e.preventDefault()
+      const id = document.getElementById('pwUserId').value
+      const password = document.getElementById('pwNewPassword').value
+      const btn = e.target.querySelector('button[type="submit"]')
+      
+      btn.disabled = true
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i>重置中...'
+      
+      try {
+        const res = await fetch('/api/admin/users/' + id + '/password', {
+          method: 'PUT',
+          headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password })
+        })
+        const data = await res.json()
+        if (data.success) {
+          showToast('✅ 密码已重置', 'success')
+          closeModal('passwordModal')
+        } else {
+          showToast(data.error || '重置失败', 'error')
+        }
+      } catch (e) {
+        showToast('重置失败: ' + e.message, 'error')
+      }
+      
+      btn.disabled = false
+      btn.innerHTML = '<i class="fa-solid fa-key mr-2"></i>重置密码'
+      return false
+    }
+
+    // 删除用户
+    function openDelete(id, phone) {
+      document.getElementById('deleteUserId').value = id
+      document.getElementById('deleteUserPhone').textContent = phone.replace(/(\d{3})\d{4}(\d{4})/, '$1****$2')
+      openModal('deleteModal')
+    }
+
+    async function confirmDelete() {
+      const id = document.getElementById('deleteUserId').value
+      try {
+        const res = await fetch('/api/admin/users/' + id, {
+          method: 'DELETE',
+          headers: { 'Authorization': 'Bearer ' + token }
+        })
+        const data = await res.json()
+        if (data.success) {
+          showToast('✅ 用户已删除', 'success')
+          closeModal('deleteModal')
+          await loadUsers()
+        } else {
+          showToast(data.error || '删除失败', 'error')
+        }
+      } catch (e) {
+        showToast('删除失败: ' + e.message, 'error')
+      }
+    }
+
+    // 初始化
+    loadUsers()
+  </script>
+</body>
+</html>

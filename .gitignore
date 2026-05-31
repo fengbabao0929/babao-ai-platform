@@ -1,0 +1,31 @@
+# Node
+node_modules/
+*.log
+npm-debug.log*
+
+# 数据库（生产数据不提交，只提交 schema）
+*.db
+*.db.backup.*
+database.sqlite
+
+# 备份文件
+*.bak
+*.bak2
+temp_*
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+venv/
+.venv/

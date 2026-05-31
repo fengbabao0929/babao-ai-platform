@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>冯硕 | 审计与内控实战培训专家</title>
+    <meta name="description" content="冯硕，FCCA资深特许公认会计师，15+年审计实战经验，专注企业内控体系建设与AI赋能培训">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Noto Sans SC', 'sans-serif'],
+                    },
+                    colors: {
+                        accent: { blue: '#00D4FF', purple: '#7B61FF' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --bg-primary: #000000;
+            --bg-secondary: #0a0a0a;
+            --bg-card: #0f0f0f;
+            --bg-card-hover: #1a1a1a;
+            --text-primary: #ffffff;
+            --text-secondary: #a1a1aa;
+            --text-muted: #71717a;
+            --accent-blue: #00D4FF;
+            --accent-purple: #7B61FF;
+            --accent-gradient: linear-gradient(135deg, #00D4FF 0%, #7B61FF 100%);
+            --border-color: rgba(255, 255, 255, 0.06);
+            --border-hover: rgba(255, 255, 255, 0.12);
+            --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.4);
+            --shadow-glow: 0 0 40px rgba(0, 212, 255, 0.08);
+        }
+        [data-theme="light"] {
+            --bg-primary: #FAFAFA;
+            --bg-secondary: #F5F5F5;
+            --bg-card: #FFFFFF;
+            --bg-card-hover: #F3F4F6;
+            --text-primary: #111111;
+            --text-secondary: #1F2937;
+            --text-muted: #374151;
+            --accent-blue: #2563EB;
+            --accent-purple: #7C3AED;
+            --accent-gradient: linear-gradient(135deg, #2563EB 0%, #7C3AED 100%);
+            --border-color: rgba(0, 0, 0, 0.08);
+            --border-hover: rgba(0, 0, 0, 0.16);
+            --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.10);
+            --shadow-glow: 0 0 40px rgba(37, 99, 235, 0.10);
+        }
+        * { transition-property: background-color, border-color, color; transition-duration: 0.3s; transition-timing-function: ease-in-out; }
+        
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(0, 212, 255, 0.05) 0%, transparent 25%), 
+                radial-gradient(circle at 85% 30%, rgba(123, 97, 255, 0.05) 0%, transparent 25%);
+        }
+        [data-theme="light"] body {
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(37, 99, 235, 0.03) 0%, transparent 25%), 
+                radial-gradient(circle at 85% 30%, rgba(124, 58, 237, 0.03) 0%, transparent 25%);
+        }
+        
+        * { transition-property: background-color, border-color, color; transition-duration: 0.3s; transition-timing-function: ease-in-out; }
+        
+        .premium-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-card);
+        }
+        .premium-card:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--border-hover);
+            box-shadow: var(--shadow-card), var(--shadow-glow);
+        }
+        
+        .glass-card { /* 兼容旧class */
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-card);
+        }
+        .glass-card:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--border-hover);
+            box-shadow: var(--shadow-card), var(--shadow-glow);
+        }
+        
+        .glass-nav {
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-color);
+        }
+        [data-theme="light"] .glass-nav { background: rgba(255, 255, 255, 0.8); }
+
+        .text-gradient {
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hover-glow:hover {
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.2);
+            border-color: rgba(0, 212, 255, 0.3);
+        }
+        [data-theme="light"] .hover-glow:hover {
+            box-shadow: 0 0 20px rgba(37, 99, 235, 0.2);
+            border-color: rgba(37, 99, 235, 0.3);
+        }
+
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-20px); } }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in-up { animation: fadeInUp 0.8s ease-out; }
+        .animate-float { animation: float 6s ease-in-out infinite; }
+
+        .timeline-line {
+            position: absolute;
+            left: 7px; top: 24px; bottom: -40px; width: 2px;
+            background: linear-gradient(to bottom, var(--accent-blue), transparent);
+        }
+        .timeline-item:last-child .timeline-line { display: none; }
+
+        /* 主题切换 */
+        .theme-toggle { width: 48px; height: 26px; border-radius: 13px; background: var(--bg-card); border: 1px solid var(--border-color); position: relative; cursor: pointer; }
+        .theme-toggle:hover { border-color: var(--accent-blue); }
+        .theme-toggle-knob { width: 20px; height: 20px; border-radius: 50%; background: var(--accent-gradient); position: absolute; top: 2px; left: 2px; transition: transform 0.3s; display: flex; align-items: center; justify-content: center; font-size: 10px; color: white; }
+        [data-theme="light"] .theme-toggle-knob { transform: translateX(22px); }
+        .mobile-menu { display: none; position: fixed; top: 80px; left: 0; right: 0; background: rgba(0, 0, 0, 0.95); backdrop-filter: blur(20px); border-bottom: 1px solid var(--border-color); padding: 24px 20px; z-index: 40; }
+        [data-theme="light"] .mobile-menu { background: rgba(255, 255, 255, 0.95); }
+        .mobile-menu.active { display: block; }
+        .icon-sun { display: none; }
+        .icon-moon { display: flex; }
+        [data-theme="light"] .icon-sun { display: flex; }
+        [data-theme="light"] .icon-moon { display: none; }
+
+        /* 浅色模式文字颜色强制覆盖 - 解决 text-slate-* 硬编码问题 */
+        [data-theme="light"] .text-slate-300,
+        [data-theme="light"] .text-slate-400,
+        [data-theme="light"] .text-slate-500 {
+            color: #111827 !important;
+        }
+        [data-theme="light"] .text-slate-200 {
+            color: #374151 !important;
+        }
+        /* 导航栏 hover 改为深色 */
+        [data-theme="light"] .hover\:text-white:hover {
+            color: #111827 !important;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-blue-500 selection:text-white">
+
+    <nav class="fixed top-0 w-full z-50 glass-nav transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white font-bold text-xl shadow-lg shadow-blue-500/20">
+                    冯
+                </div>
+                <div class="leading-none hidden sm:block">
+                    <h1 class="font-bold text-lg tracking-wide">冯硕</h1>
+                    <span class="text-[10px] text-slate-400 uppercase tracking-widest">审计与内控实战培训专家</span>
+                </div>
+            </div>
+
+            <div class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-300">
+                <a href="#home" class="hover:text-white transition-colors">首页</a>
+                <a href="#about" class="hover:text-white transition-colors">关于我</a>
+                <a href="#experience" class="hover:text-white transition-colors">经历</a>
+                <a href="#courses" class="hover:text-white transition-colors">课程</a>
+                <a href="#gallery" class="hover:text-white transition-colors">授课风采</a>
+                <a href="#copyright" class="hover:text-white transition-colors">版权课程</a>
+                <a href="#tools" class="hover:text-white transition-colors">AI工具</a>
+                <a href="#contact" class="hover:text-white transition-colors">联系</a>
+                <a href="http://admin.babaoopc.cn" target="_blank" class="hover:text-white transition-colors flex items-center gap-1">
+                    <i class="fa-solid fa-robot"></i> 智能体管理
+                </a>
+            </div>
+
+            <div class="flex items-center gap-4">
+                <!-- 主题切换按钮 -->
+                <button onclick="toggleTheme()" class="theme-toggle" title="切换主题">
+                    <div class="theme-toggle-knob">
+                        <i class="fa-solid fa-sun icon-sun text-[8px]"></i>
+                        <i class="fa-solid fa-moon icon-moon text-[8px]"></i>
+                    </div>
+                </button>
+
+                <button class="hidden md:flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/5 border border-white/10 hover:bg-white/10 transition text-sm font-medium">
+                    <i class="fa-solid fa-envelope text-blue-400"></i>
+                    <span>联系我</span>
+                </button>
+                <button onclick="toggleMobileMenu()" class="md:hidden text-2xl text-slate-300">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- 移动端菜单 -->
+        <div id="mobileMenu" class="mobile-menu">
+            <div class="flex flex-col gap-4">
+                <a href="#home" onclick="toggleMobileMenu()" class="text-slate-300 hover:text-white transition-colors py-3 border-b border-white/5">首页</a>
+                <a href="#about" onclick="toggleMobileMenu()" class="text-slate-300 hover:text-white transition-colors py-3 border-b border-white/5">关于我</a>
+                <a href="#experience" onclick="toggleMobileMenu()" class="text-slate-300 hover:text-white transition-colors py-3 border-b border-white/5">经历</a>
+                <a href="#courses" onclick="toggleMobileMenu()" class="text-slate-300 hover:text-white transition-colors py-3 border-b border-white/5">课程</a>
+                <a href="#gallery" onclick="toggleMobileMenu()" class="text-slate-300 hover:text-white transition-colors py-3 border-b border-white/5">授课风采</a>
+                <a href="#copyright" onclick="toggleMobileMenu()" class="text-slate-300 hover:text-white transition-colors py-3 border-b border-white/5">版权课程</a>
+                <a href="#tools" onclick="toggleMobileMenu()" class="text-slate-300 hover:text-white transition-colors py-3 border-b border-white/5">AI工具</a>
+                <a href="#contact" onclick="toggleMobileMenu()" class="text-slate-300 hover:text-white transition-colors py-3 border-b border-white/5">联系</a>
+                <a href="http://admin.babaoopc.cn" target="_blank" onclick="toggleMobileMenu()" class="text-slate-300 hover:text-white transition-colors py-2 flex items-center gap-2">
+                    <i class="fa-solid fa-robot"></i> 智能体管理
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <section id="home" class="relative pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden z-10">
+        <div class="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-12 items-center">
+            
+            <div class="space-y-8 animate-fade-in-up">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-bold tracking-wider uppercase">
+                    <span class="w-2 h-2 rounded-full bg-blue-400 animate-pulse"></span>
+                    企业财务管理实战专家/数字化财务赋能导师
+                </div>
+                
+                <h1 class="text-4xl sm:text-5xl lg:text-7xl font-bold leading-tight">
+                    冯硕 <br>
+                    <span class="text-gradient">审计与内控</span><br>
+                    实战培训专家
+                </h1>
+                
+                <p class="text-slate-400 text-base sm:text-lg lg:text-xl max-w-lg leading-relaxed">
+                    15+年审计实战经验，专注企业内控体系建设与AI赋能培训。将国际标准、实战案例与AI智能工具深度融合，为企业打造下一代财务精英。
+                </p>
+
+                <div class="flex flex-col sm:flex-row flex-wrap gap-4 pt-4">
+                    <a href="#contact" class="px-8 py-4 bg-blue-600 hover:bg-blue-500 text-white rounded-2xl font-bold shadow-lg shadow-blue-600/25 transition-all transform hover:-translate-y-1">
+                        预约咨询
+                    </a>
+                    <a href="#courses" class="px-8 py-4 glass-card text-slate-300 hover:text-white rounded-2xl font-bold transition-all hover:bg-white/5 flex items-center gap-2">
+                         <i class="fa-solid fa-graduation-cap"></i>
+                         查看课程
+                    </a>
+                </div>
+
+                <div class="pt-8 space-y-4">
+                    <span class="text-sm font-bold text-slate-500">资质:</span>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="px-3 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-bold">FCCA资深特许公认会计师</span>
+                        <span class="px-3 py-1.5 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-400 text-xs font-bold">CTA中国注册税务师</span>
+                        <span class="px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-bold">AACTP国际认证培训师</span>
+                        <span class="px-3 py-1.5 rounded-full bg-orange-500/10 border border-orange-500/20 text-orange-400 text-xs font-bold">巴拉瑞特大学MBA</span>
+                        <span class="px-3 py-1.5 rounded-full bg-slate-500/10 border border-slate-500/20 text-slate-400 text-xs font-bold">瑞华会计师事务所高级审计经理</span>
+                        <span class="px-3 py-1.5 rounded-full bg-slate-500/10 border border-slate-500/20 text-slate-400 text-xs font-bold">主板上市公司审计经理</span>
+                        <span class="px-3 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 text-xs font-bold">科技企业孵化投资评审专家</span>
+                        <span class="px-3 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-xs font-bold">企业内训师大赛评委</span>
+                        <span class="px-3 py-1.5 rounded-full bg-rose-500/10 border border-rose-500/20 text-rose-400 text-xs font-bold">全国推优大赛决赛导师评委</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="relative lg:block mt-8 lg:mt-12 flex justify-center lg:justify-end">
+                <div class="hidden lg:block absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] bg-gradient-to-b from-blue-600/20 to-purple-600/10 rounded-full blur-[80px]"></div>
+                
+                <div class="relative z-10 w-64 h-64 sm:w-80 sm:h-80 lg:w-96 lg:h-96 mx-auto lg:mx-0">
+                    <!-- 圆形渐变边框 -->
+                    <div class="absolute inset-0 rounded-full p-1.5 bg-gradient-to-br from-blue-500 via-purple-500 to-cyan-400 shadow-2xl shadow-blue-500/25">
+                        <div class="w-full h-full rounded-full overflow-hidden bg-slate-900 relative group cursor-pointer">
+                            <img src="./avatar.jpg" 
+                                 alt="冯硕" 
+                                 class="w-full h-full object-cover hover:scale-110 transition duration-700">
+                            
+                            <!-- 底部渐变遮罩 -->
+                            <div class="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-slate-900/80 to-transparent"></div>
+                            
+                            <!-- 名字标签 -->
+                            <div class="absolute bottom-4 left-0 right-0 text-center">
+                                <p class="text-blue-400 text-[10px] font-bold tracking-wider uppercase mb-0.5">Lead Instructor</p>
+                                <p class="text-white text-lg font-bold">冯硕</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 浮动徽章：学员好评 -->
+                    <div class="absolute -left-4 bottom-8 p-3 glass-card rounded-2xl border-l-4 border-l-blue-500 animate-[float_5s_ease-in-out_infinite_2s]">
+                         <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-full bg-blue-500/20 flex items-center justify-center text-blue-400">
+                                <i class="fa-solid fa-users text-sm"></i>
+                            </div>
+                            <div>
+                                <p class="text-[11px] text-slate-400">学员好评</p>
+                                <div class="flex items-center gap-1">
+                                    <span class="text-sm font-bold">4.9/5.0</span>
+                                    <i class="fa-solid fa-star text-[9px] text-yellow-500"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="about" class="py-20 relative z-10">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold mb-4">关于<span class="text-gradient">冯硕</span></h2>
+                <p class="text-slate-400 max-w-2xl mx-auto">FCCA资深特许公认会计师，15+年审计实战经验，专注企业内控体系建设与AI赋能培训</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 items-start">
+                <div class="space-y-6">
+                    <div class="glass-card rounded-2xl p-6 sm:p-8 hover-glow transition-all duration-300">
+                        <h3 class="text-xl font-bold mb-4 flex items-center gap-3">
+                            <i class="fa-solid fa-user-tie text-blue-400"></i>
+                            专业背景
+                        </h3>
+                        <p class="text-slate-400 leading-relaxed">
+                            冯硕，FCCA资深特许公认会计师，ACCA会员。拥有15+年审计实战经验，曾任职于多家知名会计师事务所及大型企业。专注于企业内控体系建设、风险管理与审计实务，同时致力于AI技术在财务审计领域的应用与推广。
+                        </p>
+                    </div>
+                    
+                    <div class="glass-card rounded-2xl p-8 hover-glow transition-all duration-300">
+                        <h3 class="text-xl font-bold mb-4 flex items-center gap-3">
+                            <i class="fa-solid fa-lightbulb text-purple-400"></i>
+                            培训理念
+                        </h3>
+                        <p class="text-slate-400 leading-relaxed">
+                            坚持实战导向，拒绝纸上谈兵。将国际标准、真实案例与AI智能工具深度融合，帮助财务人员提升专业技能，掌握前沿技术，实现职业转型升级。
+                        </p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 sm:gap-6">
+                    <div class="glass-card rounded-2xl p-8 text-center hover-glow transition-all duration-300">
+                        <div class="w-14 h-14 rounded-xl bg-blue-500/10 flex items-center justify-center text-blue-400 text-2xl mx-auto mb-4">
+                            <i class="fa-solid fa-calendar-check"></i>
+                        </div>
+                        <div class="text-4xl font-bold text-white mb-2">15+</div>
+                        <div class="text-slate-400 text-sm">年审计经验</div>
+                    </div>
+                    
+                    <div class="glass-
+
+... [OUTPUT TRUNCATED - 57 chars omitted out of 50057 total] ...
+
+total] ...
+
+
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold mb-4">职业<span class="text-gradient">经历</span></h2>
+                <p class="text-slate-400 max-w-2xl mx-auto">15+年审计与培训领域的深耕历程</p>
+            </div>
+
+            <div class="max-w-3xl mx-auto space-y-8">
+                <div class="relative pl-8">
+                    <div class="absolute left-0 top-0 w-4 h-4 rounded-full bg-blue-500"></div>
+                    <div class="timeline-line"></div>
+                    <div class="glass-card rounded-2xl p-6 hover-glow transition-all duration-300">
+                        <div class="flex items-start justify-between mb-3">
+                            <h3 class="text-xl font-bold">审计与内控实战培训专家</h3>
+                            <span class="text-xs text-slate-400 bg-slate-800 px-3 py-1 rounded-full">至今</span>
+                        </div>
+                        <p class="text-blue-400 text-sm mb-3">自由职业 / 独立培训师</p>
+                        <p class="text-slate-400 text-sm leading-relaxed">专注于企业内控体系建设、风险管理与审计实务培训，同时致力于AI技术在财务审计领域的应用与推广。</p>
+                    </div>
+                </div>
+
+                <div class="relative pl-8">
+                    <div class="absolute left-0 top-0 w-4 h-4 rounded-full bg-purple-500"></div>
+                    <div class="timeline-line"></div>
+                    <div class="glass-card rounded-2xl p-6 hover-glow transition-all duration-300">
+                        <div class="flex items-start justify-between mb-3">
+                            <h3 class="text-xl font-bold">资深审计师</h3>
+                            <span class="text-xs text-slate-400 bg-slate-800 px-3 py-1 rounded-full">15+年</span>
+                        </div>
+                        <p class="text-purple-400 text-sm mb-3">多家知名会计师事务所</p>
+                        <p class="text-slate-400 text-sm leading-relaxed">负责各类企业的审计工作，积累了丰富的实战经验，深入了解不同行业的财务特点与风险点。</p>
+                    </div>
+                </div>
+
+                <div class="relative pl-8">
+                    <div class="absolute left-0 top-0 w-4 h-4 rounded-full bg-emerald-500"></div>
+                    <div class="glass-card rounded-2xl p-6 hover-glow transition-all duration-300">
+                        <div class="flex items-start justify-between mb-3">
+                            <h3 class="text-xl font-bold">ACCA会员 / FCCA资深特许公认会计师</h3>
+                            <span class="text-xs text-slate-400 bg-slate-800 px-3 py-1 rounded-full">认证</span>
+                        </div>
+                        <p class="text-emerald-400 text-sm mb-3">特许公认会计师公会</p>
+                        <p class="text-slate-400 text-sm leading-relaxed">获得国际认可的专业资质，具备扎实的财务会计理论基础和国际视野。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="courses" class="py-20 relative z-10">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold mb-4">热门<span class="text-gradient">课程</span></h2>
+                <p class="text-slate-400 max-w-2xl mx-auto">针对不同层级的财务人员定制</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-8">
+                <div class="glass-card rounded-2xl overflow-hidden hover:-translate-y-2 transition-transform duration-300 group">
+                    <div class="h-40 sm:h-48 bg-slate-800 relative overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&q=80&w=800" class="w-full h-full object-cover opacity-60 group-hover:opacity-100 group-hover:scale-110 transition duration-500">
+                        <div class="absolute top-4 left-4 bg-blue-600 text-xs font-bold px-2 py-1 rounded">财务思维</div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2 group-hover:text-blue-400 transition">非财人员的财务管理</h3>
+                        <p class="text-slate-400 text-sm mb-4 line-clamp-2">三张表背后的商业逻辑，帮助管理者用财务语言进行经营决策。</p>
+                        <div class="flex items-center justify-between pt-4 border-t border-white/5">
+                            <div class="flex items-center gap-1 text-yellow-400 text-sm">
+                                <i class="fa-solid fa-star"></i> 4.9
+                            </div>
+                            <span class="text-slate-500 text-xs">2天课程</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card rounded-2xl overflow-hidden hover:-translate-y-2 transition-transform duration-300 group">
+                    <div class="h-40 sm:h-48 bg-slate-800 relative overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&q=80&w=800" class="w-full h-full object-cover opacity-60 group-hover:opacity-100 group-hover:scale-110 transition duration-500">
+                        <div class="absolute top-4 left-4 bg-purple-600 text-xs font-bold px-2 py-1 rounded">AI 实操</div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2 group-hover:text-purple-400 transition">AI 时代的财务办公</h3>
+                        <p class="text-slate-400 text-sm mb-4 line-clamp-2">从 Excel 到 Python 再到 LLM。如何让 AI 成为你的免费高级审计助理。</p>
+                        <div class="flex items-center justify-between pt-4 border-t border-white/5">
+                            <div class="flex items-center gap-1 text-yellow-400 text-sm">
+                                <i class="fa-solid fa-star"></i> 5.0
+                            </div>
+                            <span class="text-slate-500 text-xs">1天工作坊</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card rounded-2xl overflow-hidden hover:-translate-y-2 transition-transform duration-300 group">
+                    <div class="h-40 sm:h-48 bg-slate-800 relative overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&q=80&w=800" class="w-full h-full object-cover opacity-60 group-hover:opacity-100 group-hover:scale-110 transition duration-500">
+                        <div class="absolute top-4 left-4 bg-emerald-600 text-xs font-bold px-2 py-1 rounded">内控审计</div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2 group-hover:text-emerald-400 transition">企业风险与内控</h3>
+                        <p class="text-slate-400 text-sm mb-4 line-clamp-2">基于 COSO 框架的内控体系搭建与审计实务避坑指南。</p>
+                        <div class="flex items-center justify-between pt-4 border-t border-white/5">
+                            <div class="flex items-center gap-1 text-yellow-400 text-sm">
+                                <i class="fa-solid fa-star"></i> 4.8
+                            </div>
+                            <span class="text-slate-500 text-xs">2天课程</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card rounded-2xl overflow-hidden hover:-translate-y-2 transition-transform duration-300 group">
+                    <div class="h-40 sm:h-48 bg-slate-800 relative overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&q=80&w=800" class="w-full h-full object-cover opacity-60 group-hover:opacity-100 group-hover:scale-110 transition duration-500">
+                        <div class="absolute top-4 left-4 bg-orange-600 text-xs font-bold px-2 py-1 rounded">审计实务</div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2 group-hover:text-orange-400 transition">审计实务与案例</h3>
+                        <p class="text-slate-400 text-sm mb-4 line-clamp-2">真实审计案例解析，掌握审计程序、证据收集与报告撰写。</p>
+                        <div class="flex items-center justify-between pt-4 border-t border-white/5">
+                            <div class="flex items-center gap-1 text-yellow-400 text-sm">
+                                <i class="fa-solid fa-star"></i> 4.9
+                            </div>
+                            <span class="text-slate-500 text-xs">3天课程</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card rounded-2xl overflow-hidden hover:-translate-y-2 transition-transform duration-300 group">
+                    <div class="h-40 sm:h-48 bg-slate-800 relative overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&q=80&w=800" class="w-full h-full object-cover opacity-60 group-hover:opacity-100 group-hover:scale-110 transition duration-500">
+                        <div class="absolute top-4 left-4 bg-pink-600 text-xs font-bold px-2 py-1 rounded">数据分析</div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2 group-hover:text-pink-400 transition">财务数据分析实战</h3>
+                        <p class="text-slate-400 text-sm mb-4 line-clamp-2">从数据采集到可视化分析，用数据驱动财务决策。</p>
+                        <div class="flex items-center justify-between pt-4 border-t border-white/5">
+                            <div class="flex items-center gap-1 text-yellow-400 text-sm">
+                                <i class="fa-solid fa-star"></i> 4.7
+                            </div>
+                            <span class="text-slate-500 text-xs">2天课程</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card rounded-2xl overflow-hidden hover:-translate-y-2 transition-transform duration-300 group">
+                    <div class="h-40 sm:h-48 bg-slate-800 relative overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1543286386-713bdd548da4?auto=format&fit=crop&q=80&w=800" class="w-full h-full object-cover opacity-60 group-hover:opacity-100 group-hover:scale-110 transition duration-500">
+                        <div class="absolute top-4 left-4 bg-cyan-600 text-xs font-bold px-2 py-1 rounded">Excel进阶</div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2 group-hover:text-cyan-400 transition">Excel 财务应用进阶</h3>
+                        <p class="text-slate-400 text-sm mb-4 line-clamp-2">掌握高级函数、数据透视表、自动化处理等实用技能。</p>
+                        <div class="flex items-center justify-between pt-4 border-t border-white/5">
+                            <div class="flex items-center gap-1 text-yellow-400 text-sm">
+                                <i class="fa-solid fa-star"></i> 4.8
+                            </div>
+                            <span class="text-slate-500 text-xs">1天课程</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="gallery" class="py-20 relative z-10">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold mb-4">授课<span class="text-gradient">风采</span></h2>
+                <p class="text-slate-400 max-w-2xl mx-auto">记录培训现场的精彩瞬间</p>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-6 mb-12 sm:mb-16">
+                <div class="glass-card rounded-2xl overflow-hidden hover-glow transition-all duration-300 group">
+                    <div class="aspect-[1/1] sm:aspect-[4/3] overflow-hidden">
+                        <img src="./teaching1.jpg" alt="授课照片1" class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
+                    </div>
+                </div>
+                <div class="glass-card rounded-2xl overflow-hidden hover-glow transition-all duration-300 group">
+                    <div class="aspect-[1/1] sm:aspect-[4/3] overflow-hidden">
+                        <img src="./teaching2.jpg" alt="授课照片2" class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
+                    </div>
+                </div>
+                <div class="glass-card rounded-2xl overflow-hidden hover-glow transition-all duration-300 group">
+                    <div class="aspect-[1/1] sm:aspect-[4/3] overflow-hidden">
+                        <img src="./teaching3.jpg" alt="授课照片3" class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
+                    </div>
+                </div>
+                <div class="glass-card rounded-2xl overflow-hidden hover-glow transition-all duration-300 group">
+                    <div class="aspect-[1/1] sm:aspect-[4/3] overflow-hidden">
+                        <img src="./teaching4.jpg" alt="授课照片4" class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
+                    </div>
+                </div>
+                <div class="glass-card rounded-2xl overflow-hidden hover-glow transition-all duration-300 group">
+                    <div class="aspect-[1/1] sm:aspect-[4/3] overflow-hidden">
+                        <img src="./teaching5.jpg" alt="授课照片5" class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
+                    </div>
+                </div>
+                <div class="glass-card rounded-2xl overflow-hidden hover-glow transition-all duration-300 group">
+                    <div class="aspect-[1/1] sm:aspect-[4/3] overflow-hidden">
+                        <img src="./teaching6.jpg" alt="授课照片6" class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
+                    </div>
+                </div>
+        </div>
+    </section>
+
+    <section id="copyright" class="py-20 bg-black/20">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold mb-4">版权<span class="text-gradient">课程</span></h2>
+                <p class="text-slate-400 max-w-2xl mx-auto">拥有自主知识产权的课程体系</p>
+            </div>
+            <div class="glass-card rounded-2xl p-8 hover-glow transition-all duration-300">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 items-center">
+                    <div class="aspect-[16/9] sm:aspect-[4/3] rounded-xl overflow-hidden">
+                        <img src="./copyright.jpg" alt="版权课程" class="w-full h-full object-cover">
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-bold mb-4">版权课程</h3>
+                        <p class="text-slate-400 leading-relaxed mb-6">
+                            拥有自主知识产权的版权课程体系，结合15+年审计实战经验与前沿AI技术，为企业量身定制培训方案。课程内容涵盖企业内控体系建设、风险管理、审计实务、AI赋能等多个领域，助力企业财务团队实现数字化转型与能力提升。
+                        </p>
+                        <div class="flex items-center gap-4 text-sm text-slate-500">
+                            <span><i class="fa-solid fa-check text-green-400 mr-2"></i>自主知识产权</span>
+                            <span><i class="fa-solid fa-check text-green-400 mr-2"></i>实战案例驱动</span>
+                            <span><i class="fa-solid fa-check text-green-400 mr-2"></i>AI技术融合</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="tools" class="py-20 bg-black/20">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4">推荐<span class="text-gradient">AI 工具</span></h2>
+                <p class="text-slate-400 max-w-2xl mx-auto">提升财务审计效率的智能工具</p>
+            </div>
+
+            <div class="grid grid-cols-3 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-6">
+                <a href="https://kimi.moonshot.cn/" target="_blank" class="glass-card rounded-2xl p-6 text-center hover-glow transition-all duration-300 group">
+                    <div class="w-12 h-12 rounded-xl bg-blue-500/10 flex items-center justify-center text-blue-400 text-2xl mx-auto mb-4 group-hover:scale-110 transition">
+                        <i class="fa-solid fa-comments"></i>
+                    </div>
+                    <h3 class="font-bold text-white mb-1">Kimi</h3>
+                    <p class="text-xs text-slate-400">智能对话</p>
+                </a>
+
+                <a href="https://gemini.google.com/" target="_blank" class="glass-card rounded-2xl p-6 text-center hover-glow transition-all duration-300 group">
+                    <div class="w-12 h-12 rounded-xl bg-purple-500/10 flex items-center justify-center text-purple-400 text-2xl mx-auto mb-4 group-hover:scale-110 transition">
+                        <i class="fa-solid fa-brain"></i>
+                    </div>
+                    <h3 class="font-bold text-white mb-1">Gemini</h3>
+                    <p class="text-xs text-slate-400">AI助手</p>
+                </a>
+
+                <a href="https://www.gamma.app/" target="_blank" class="glass-card rounded-2xl p-6 text-center hover-glow transition-all duration-300 group">
+                    <div class="w-12 h-12 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-400 text-2xl mx-auto mb-4 group-hover:scale-110 transition">
+                        <i class="fa-solid fa-presentation-screen"></i>
+                    </div>
+                    <h3 class="font-bold text-white mb-1">Gamma</h3>
+                    <p class="text-xs text-slate-400">演示制作</p>
+                </a>
+
+                <a href="https://www.napkin.ai/" target="_blank" class="glass-card rounded-2xl p-6 text-center hover-glow transition-all duration-300 group">
+                    <div class="w-12 h-12 rounded-xl bg-orange-500/10 flex items-center justify-center text-orange-400 text-2xl mx-auto mb-4 group-hover:scale-110 transition">
+                        <i class="fa-solid fa-lightbulb"></i>
+                    </div>
+                    <h3 class="font-bold text-white mb-1">Napkin AI</h3>
+                    <p class="text-xs text-slate-400">图表生成</p>
+                </a>
+
+                <a href="https://markdowntoword.io/zh" target="_blank" class="glass-card rounded-2xl p-6 text-center hover-glow transition-all duration-300 group">
+                    <div class="w-12 h-12 rounded-xl bg-pink-500/10 flex items-center justify-center text-pink-400 text-2xl mx-auto mb-4 group-hover:scale-110 transition">
+                        <i class="fa-solid fa-file-word"></i>
+                    </div>
+                    <h3 class="font-bold text-white mb-1">Markdown转Word</h3>
+                    <p class="text-xs text-slate-400">文档转换</p>
+                </a>
+
+                <a href="https://github.com/" target="_blank" class="glass-card rounded-2xl p-6 text-center hover-glow transition-all duration-300 group">
+                    <div class="w-12 h-12 rounded-xl bg-slate-500/10 flex items-center justify-center text-slate-400 text-2xl mx-auto mb-4 group-hover:scale-110 transition">
+                        <i class="fa-brands fa-github"></i>
+                    </div>
+                    <h3 class="font-bold text-white mb-1">GitHub</h3>
+                    <p class="text-xs text-slate-400">代码托管</p>
+                </a>
+
+                <a href="https://github.com/features/copilot" target="_blank" class="glass-card rounded-2xl p-6 text-center hover-glow transition-all duration-300 group">
+                    <div class="w-12 h-12 rounded-xl bg-cyan-500/10 flex items-center justify-center text-cyan-400 text-2xl mx-auto mb-4 group-hover:scale-110 transition">
+                        <i class="fa-solid fa-code"></i>
+                    </div>
+                    <h3 class="font-bold text-white mb-1">GitHub Copilot</h3>
+                    <p class="text-xs text-slate-400">AI编程</p>
+                </a>
+
+                <a href="https://www.perplexity.ai/" target="_blank" class="glass-card rounded-2xl p-6 text-center hover-glow transition-all duration-300 group">
+                    <div class="w-12 h-12 rounded-xl bg-indigo-500/10 flex items-center justify-center text-indigo-400 text-2xl mx-auto mb-4 group-hover:scale-110 transition">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </div>
+                    <h3 class="font-bold text-white mb-1">Perplexity</h3>
+                    <p class="text-xs text-slate-400">AI搜索</p>
+                </a>
+
+                <a href="https://metaso.cn/" target="_blank" class="glass-card rounded-2xl p-6 text-center hover-glow transition-all duration-300 group">
+                    <div class="w-12 h-12 rounded-xl bg-yellow-500/10 flex items-center justify-center text-yellow-400 text-2xl mx-auto mb-4 group-hover:scale-110 transition">
+                        <i class="fa-solid fa-globe"></i>
+                    </div>
+                    <h3 class="font-bold text-white mb-1">秘塔AI搜索</h3>
+                    <p class="text-xs text-slate-400">智能搜索</p>
+                </a>
+
+                <a href="http://mermaid.json.sc.cn/" target="_blank" class="glass-card rounded-2xl p-6 text-center hover-glow transition-all duration-300 group">
+                    <div class="w-12 h-12 rounded-xl bg-rose-500/10 flex items-center justify-center text-rose-400 text-2xl mx-auto mb-4 group-hover:scale-110 transition">
+                        <i class="fa-solid fa-diagram-project"></i>
+                    </div>
+                    <h3 class="font-bold text-white mb-1">Mermaid</h3>
+                    <p class="text-xs text-slate-400">流程图</p>
+                </a>
+            </div>
+        </div>
+    </section>
+
+            <section id="clients" class="py-20 relative z-10">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold mb-4">合作<span class="text-gradient">伙伴</span></h2>
+                <p class="text-base sm:text-xl text-slate-300 max-w-3xl mx-auto">服务过的部分企业</p>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-6">
+                <div class="glass-card p-6 text-center"><p class="text-slate-300 font-medium">珠海格力电器集团有限公司</p></div>
+                <div class="glass-card p-6 text-center"><p class="text-slate-300 font-medium">中远船舶集团有限公司</p></div>
+                <div class="glass-card p-6 text-center"><p class="text-slate-300 font-medium">珠海水务环境控股集团有限公司</p></div>
+                <div class="glass-card p-6 text-center"><p class="text-slate-300 font-medium">联邦制药国际控股有限公司</p></div>
+                <div class="glass-card p-6 text-center"><p class="text-slate-300 font-medium">珠海机场集团有限公司</p></div>
+                <div class="glass-card p-6 text-center"><p class="text-slate-300 font-medium">益海嘉里集团有限公司</p></div>
+                <div class="glass-card p-6 text-center"><p class="text-slate-300 font-medium">蛇口通讯</p></div>
+                <div class="glass-card p-6 text-center"><p class="text-slate-300 font-medium">珠海蓝龙人力资源有限公司</p></div>
+                <div class="glass-card p-6 text-center"><p class="text-slate-300 font-medium">珠海金山办公软件有限公司</p></div>
+                <div class="glass-card p-6 text-center"><p class="text-slate-300 font-medium">ACCA（特许公认会计师协会）</p></div>
+                <div class="glass-card p-6 text-center"><p class="text-slate-300 font-medium">中集天达控股有限公司</p></div>
+                <div class="glass-card p-6 text-center"><p class="text-slate-300 font-medium">珠海谨行律师事务所</p></div>
+                <div class="glass-card p-6 text-center"><p class="text-slate-300 font-medium">湖南大学</p></div>
+                <div class="glass-card p-6 text-center"><p class="text-slate-300 font-medium">广州注册会计师协会</p></div>
+                <div class="glass-card p-6 text-center"><p class="text-slate-300 font-medium">广州发展电力集团</p></div>
+                <div class="glass-card p-6 text-center"><p class="text-slate-300 font-medium">珠海芯烨电子科技有限公司</p></div>
+            </div>
+        </div>
+    </section>
+<section id="contact" class="py-20 bg-black/20">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold mb-4">联系<span class="text-gradient">我</span></h2>
+                <p class="text-slate-400 max-w-2xl mx-auto">期待与您的合作</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 items-start">
+                <div class="space-y-6">
+                    <div class="glass-card rounded-2xl p-8 hover-glow transition-all duration-300">
+                        <h3 class="text-2xl font-bold mb-4">欢迎咨询</h3>
+                        <p class="text-slate-400 leading-relaxed mb-6">
+                            如果您对课程培训、企业内控体系建设或AI赋能有任何疑问，欢迎随时联系我。我将竭诚为您提供专业的咨询服务。
+                        </p>
+                        
+                        <div class="space-y-4">
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 rounded-xl bg-blue-500/10 flex items-center justify-center text-blue-400">
+                                    <i class="fa-solid fa-envelope"></i>
+                                </div>
+                                <div>
+                                    <div class="text-sm text-slate-400">邮箱</div>
+                                    <a href="mailto:13325720@qq.com" class="text-white hover:text-blue-400 transition">13325720@qq.com</a>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 rounded-xl bg-green-500/10 flex items-center justify-center text-green-400">
+                                    <i class="fa-brands fa-weixin"></i>
+                                </div>
+                                <div>
+                                    <div class="text-sm text-slate-400">微信</div>
+                                    <span class="text-white">扫码添加</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card rounded-2xl p-8 text-center">
+                    <h3 class="text-xl font-bold mb-6">微信二维码</h3>
+                    <div class="w-48 h-48 sm:w-56 sm:h-56 mx-auto bg-white rounded-2xl flex items-center justify-center mb-4 overflow-hidden shadow-lg" style="box-shadow: 0 8px 32px rgba(0,212,255,0.15);">
+                        <img src="./qrcode.png" alt="微信二维码" class="w-[200px] h-[200px] object-contain p-2">
+                    </div>
+                    <p class="text-slate-400 text-sm">扫描二维码添加微信</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="py-8 border-t border-white/5">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-4 text-center md:text-left">
+                <div class="text-slate-400 text-sm">
+                    © 2026 冯硕. All rights reserved.
+                </div>
+                <div class="flex items-center justify-center md:justify-start gap-6">
+                    <a href="#home" class="text-slate-400 hover:text-white transition text-sm">首页</a>
+                    <a href="#about" class="text-slate-400 hover:text-white transition text-sm">关于</a>
+                    <a href="#courses" class="text-slate-400 hover:text-white transition text-sm">课程</a>
+                    <a href="#contact" class="text-slate-400 hover:text-white transition text-sm">联系</a>
+                </div>
+            </div>
+            <div class="text-center mt-4 text-slate-500 text-xs light:text-slate-600">
+                <a href="https://beian.miit.gov.cn" target="_blank" class="hover:text-slate-300 light:hover:text-slate-800 transition">粤ICP备2026030086号</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 主题切换
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            html.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+        }
+
+        // 移动端菜单
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            menu.classList.toggle('active');
+        }
+
+        // 初始化主题
+        (function() {
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+        })();
+
+        // 平滑滚动
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // 滚动动画
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('animate-fade-in-up');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.glass-card, .premium-card').forEach(card => {
+            observer.observe(card);
+        });
+    </script>
+</body>
+</html>

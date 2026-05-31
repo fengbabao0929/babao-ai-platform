@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>云策智能AI平台 - 智能体选择</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Noto Sans SC', 'sans-serif'] },
+          colors: { accent: { blue: '#00D4FF', purple: '#7B61FF' } }
+        }
+      }
+    }
+  </script>
+  
+  <style>
+    :root {
+      --bg-primary: #000000;
+      --bg-secondary: #0a0a0a;
+      --bg-card: #0f0f0f;
+      --bg-card-hover: #1a1a1a;
+      --text-primary: #ffffff;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --accent-blue: #00D4FF;
+      --accent-purple: #7B61FF;
+      --accent-gradient: linear-gradient(135deg, #00D4FF 0%, #7B61FF 100%);
+      --border-color: rgba(255, 255, 255, 0.06);
+      --border-hover: rgba(255, 255, 255, 0.12);
+      --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.4);
+      --shadow-glow: 0 0 40px rgba(0, 212, 255, 0.08);
+    }
+    [data-theme="light"] {
+      --bg-primary: #FAFAFA;
+      --bg-secondary: #F5F5F5;
+      --bg-card: #FFFFFF;
+      --bg-card-hover: #F3F4F6;
+      --text-primary: #111111;
+      --text-secondary: #1F2937;
+      --text-muted: #374151;
+      --accent-blue: #2563EB;
+      --accent-purple: #7C3AED;
+      --accent-gradient: linear-gradient(135deg, #2563EB 0%, #7C3AED 100%);
+      --border-color: rgba(0, 0, 0, 0.08);
+      --border-hover: rgba(0, 0, 0, 0.16);
+      --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.10);
+      --shadow-glow: 0 0 40px rgba(37, 99, 235, 0.10);
+    }
+    
+    * { transition-property: background-color, border-color, color; transition-duration: 0.3s; transition-timing-function: ease-in-out; }
+    
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      background-image: 
+        radial-gradient(circle at 15% 50%, rgba(0, 212, 255, 0.05) 0%, transparent 25%), 
+        radial-gradient(circle at 85% 30%, rgba(123, 97, 255, 0.05) 0%, transparent 25%);
+      font-family: 'Noto Sans SC', sans-serif;
+      min-height: 100vh;
+    }
+    [data-theme="light"] body {
+      background-image: 
+        radial-gradient(circle at 15% 50%, rgba(37, 99, 235, 0.03) 0%, transparent 25%), 
+        radial-gradient(circle at 85% 30%, rgba(124, 58, 237, 0.03) 0%, transparent 25%);
+    }
+    
+    .glass-nav {
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border-color);
+    }
+    [data-theme="light"] .glass-nav { background: rgba(255, 255, 255, 0.8); }
+    
+    .text-gradient {
+      background: var(--accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    
+    .theme-toggle { width: 48px; height: 26px; border-radius: 13px; background: var(--bg-card); border: 1px solid var(--border-color); position: relative; cursor: pointer; }
+    .theme-toggle:hover { border-color: var(--accent-blue); }
+    .theme-toggle-knob { width: 20px; height: 20px; border-radius: 50%; background: var(--accent-gradient); position: absolute; top: 2px; left: 2px; transition: transform 0.3s; display: flex; align-items: center; justify-content: center; font-size: 10px; color: white; }
+    [data-theme="light"] .theme-toggle-knob { transform: translateX(22px); }
+    .icon-sun { display: none; }
+    .icon-moon { display: flex; }
+    [data-theme="light"] .icon-sun { display: flex; }
+    [data-theme="light"] .icon-moon { display: none; }
+    
+    /* === 豪华三列智能体卡片 V11（均衡版） === */
+    .agent-card-v11 {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 24px;
+      padding: 36px 32px;
+      cursor: pointer;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+    /* 动态颜色卡片 - 背景色跟随图标主色调 */
+    .agent-card-v11.has-dynamic-bg {
+      background: var(--card-dynamic-bg, var(--bg-card));
+      border-color: var(--card-dynamic-border, var(--border-color));
+    }
+    .agent-card-v11.has-dynamic-bg:hover {
+      background: var(--card-dynamic-bg-hover, var(--bg-card-hover));
+      border-color: var(--card-dynamic-border-hover, var(--border-hover));
+      box-shadow: var(--card-dynamic-shadow, var(--shadow-card)), 0 0 20px var(--card-dynamic-glow, rgba(0,212,255,0.1));
+    }
+    .agent-card-v11::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--accent-gradient);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .agent-card-v11:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-hover);
+      box-shadow: var(--shadow-card), var(--shadow-glow);
+      transform: translateY(-3px);
+    }
+    .agent-card-v11:hover::before { opacity: 1; }
+    .agent-card-v11.selected {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 30px rgba(0, 212, 255, 0.15);
+    }
+    .agent-card-v11.selected::before { opacity: 1; }
+
+    /* 图标区域（放大版） */
+    .agent-icon-wrapper {
+      width: 100px;
+      height: 100px;
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 44px;
+      background: var(--accent-gradient);
+      flex-shrink: 0;
+      box-shadow: 0 8px 24px rgba(0, 212, 255, 0.2);
+      overflow: hidden;
+      position: relative;
+    }
+    /* 动态颜色的图标背景 */
+    .agent-icon-wrapper.has-dynamic-bg {
+      background: var(--icon-dynamic-bg, var(--accent-gradient));
+    }
+    .agent-card-v11:hover .agent-icon-wrapper {
+      transform: scale(1.06);
+      box-shadow: 0 12px 32px rgba(0, 212, 255, 0.3);
+    }
+    .agent-icon-wrapper img {
+      width: 100px;
+      height: 100px;
+      object-fit: contain;
+      border-radius: 24px;
+    }
+
+    /* 内容区域 */
+    .agent-content {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .agent-name-v11 {
+      font-weight: 700;
+      font-size: 20px;
+      color: var(--text-primary);
+      line-height: 1.35;
+    }
+
+    /* 手机端优化：缩小图标和间距，防止名字换行 */
+    @media (max-width: 768px) {
+      .agent-card-v11 {
+        padding: 24px 20px;
+        gap: 20px;
+      }
+      .agent-icon-wrapper {
+        width: 80px;
+        height: 80px;
+        border-radius: 20px;
+      }
+      .agent-icon-wrapper img {
+        width: 80px;
+        height: 80px;
+        border-radius: 20px;
+      }
+      .agent-name-v11 {
+        font-size: 20px;
+      }
+      .agent-desc-v11 {
+        font-size: 13px;
+      }
+      .agent-arrow {
+        font-size: 14px;
+      }
+    }
+    .agent-desc-v11 {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.6;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    
+    /* 标签 */
+    .agent-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 12px;
+      border-radius: 16px;
+      font-size: 12px;
+      font-weight: 500;
+      background: rgba(0, 212, 255, 0.1);
+      color: var(--accent-blue);
+      border: 1px solid rgba(0, 212, 255, 0.2);
+      width: fit-content;
+    }
+    [data-theme="light"] .agent-tag {
+      background: rgba(37, 99, 235, 0.08);
+      color: var(--accent-blue);
+      border-color: rgba(37, 99, 235, 0.15);
+    }
+    
+    /* 箭头 */
+    .agent-arrow {
+      position: absolute;
+      top: 36px;
+      right: 32px;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      font-size: 14px;
+      opacity: 0;
+      transform: translateX(-8px);
+      transition: all 0.3s;
+    }
+    .agent-card-v11:hover .agent-arrow {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-blue-500 selection:text-white">
+
+  <!-- Header -->
+  <nav class="fixed top-0 w-full z-50 glass-nav transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-6 h-20 flex justify-between items-center">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0">
+          <svg width="36" height="36" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="navGradA" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" style="stop-color:#00D4FF"/>
+                <stop offset="100%" style="stop-color:#7B61FF"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="50" cy="50" rx="42" ry="16" stroke="url(#navGradA)" stroke-width="2" fill="none" transform="rotate(-25 50 50)" opacity="0.8"/>
+            <ellipse cx="50" cy="50" rx="42" ry="16" stroke="url(#navGradA)" stroke-width="2" fill="none" transform="rotate(25 50 50)" opacity="0.8"/>
+            <circle cx="50" cy="50" r="16" fill="url(#navGradA)" opacity="0.9"/>
+            <circle cx="50" cy="50" r="8" fill="white" opacity="0.3"/>
+            <circle cx="42" cy="42" r="3" fill="#00D4FF"/>
+            <circle cx="58" cy="42" r="3" fill="#7B61FF"/>
+            <circle cx="50" cy="58" r="3" fill="#00D4FF"/>
+          </svg>
+        </div>
+        <div class="leading-none hidden sm:block">
+          <h1 class="font-bold text-lg tracking-wide text-gradient">云策智能AI平台</h1>
+          <span class="text-[10px] uppercase tracking-widest" style="color: var(--text-muted)">智能体选择</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-4">
+        <!-- 后台管理入口（仅管理员可见） -->
+        <a href="/admin-console.html" id="adminLink" class="hidden items-center gap-2 px-5 py-2.5 rounded-full" style="background: rgba(123, 97, 255, 0.15); border: 1px solid rgba(123, 97, 255, 0.3); transition: all 0.3s; font-size: 14px; color: #a78bfa;">
+          <i class="fa-solid fa-gear"></i>
+          <span>后台管理</span>
+        </a>
+        
+        <button onclick="toggleTheme()" class="theme-toggle" title="切换主题">
+          <div class="theme-toggle-knob">
+            <i class="fa-solid fa-sun icon-sun text-[8px]"></i>
+            <i class="fa-solid fa-moon icon-moon text-[8px]"></i>
+          </div>
+        </button>
+
+        <a href="http://babaoopc.cn" class="hidden md:flex items-center gap-2 px-5 py-2.5 rounded-full" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); transition: all 0.3s; font-size: 14px; color: var(--text-secondary);">
+          <i class="fa-solid fa-arrow-left" style="color: var(--accent-blue);"></i>
+          <span>返回主页</span>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-6 py-8" style="margin-top: 120px;">
+    <div class="mb-10">
+      <div id="agentList" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
+    </div>
+  </main>
+
+  <script>
+    let token = localStorage.getItem('token') || ''
+
+    // Theme toggle
+    function toggleTheme() {
+      const html = document.documentElement
+      const isDark = html.getAttribute('data-theme') === 'dark'
+      html.setAttribute('data-theme', isDark ? 'light' : 'dark')
+      localStorage.setItem('theme', isDark ? 'light' : 'dark')
+      // 切换后刷新所有卡片的动态颜色
+      setTimeout(refreshCardColors, 50)
+    }
+    if (localStorage.getItem('theme') === 'light') {
+      document.documentElement.setAttribute('data-theme', 'light')
+    }
+
+    // 检查是否是管理员，显示后台管理入口
+    let isAdmin = false
+    function checkAdmin() {
+      const token = localStorage.getItem('token')
+      if (!token) return
+      try {
+        const payload = JSON.parse(atob(token.split('.')[1]))
+        if (payload.role === 'admin') {
+          isAdmin = true
+          const link = document.getElementById('adminLink')
+          if (link) {
+            link.classList.remove('hidden')
+            link.classList.add('flex')
+          }
+        }
+      } catch(e) {}
+    }
+    checkAdmin()
+
+    // 提取图标主色调并应用到卡片
+    function extractDominantColor(imgUrl, callback) {
+      const img = new Image()
+      // 仅跨域图片需要设置 crossOrigin（同域图片不需要）
+      if (imgUrl.startsWith('http') && !imgUrl.startsWith(window.location.origin)) {
+        img.crossOrigin = 'anonymous'
+      }
+      img.onload = function() {
+        try {
+          const canvas = document.createElement('canvas')
+          const ctx = canvas.getContext('2d')
+          // 缩小到 10x10 采样，提升性能
+          canvas.width = 10; canvas.height = 10
+          ctx.drawImage(img, 0, 0, 10, 10)
+          const data = ctx.getImageData(0, 0, 10, 10).data
+          // 统计颜色频率（简单量化到 64 色）
+          const colorMap = {}
+          for (let i = 0; i < data.length; i += 4) {
+            const r = Math.round(data[i] / 64) * 64
+            const g = Math.round(data[i+1] / 64) * 64
+            const b = Math.round(data[i+2] / 64) * 64
+            const key = r + ',' + g + ',' + b
+            colorMap[key] = (colorMap[key] || 0) + 1
+          }
+          // 找出现次数最多的颜色
+          let maxCount = 0, dominant = '100,120,200'
+          for (const key in colorMap) {
+            if (colorMap[key] > maxCount) { maxCount = colorMap[key]; dominant = key }
+          }
+          callback(dominant)
+        } catch (e) { callback(null) }
+      }
+      img.onerror = function() { callback(null) }
+      img.src = imgUrl
+    }
+
+    // 将主色调转为 CSS 变量应用到卡片
+    function applyCardColor(card, colorRgb, isDark) {
+      if (!colorRgb) return
+      const [r, g, b] = colorRgb.split(',').map(Number)
+      // 半透明背景（暗色主题用低透明度，亮色主题用稍高）
+      const bgAlpha = isDark ? 0.12 : 0.08
+      const borderAlpha = isDark ? 0.25 : 0.18
+      const hoverAlpha = isDark ? 0.2 : 0.14
+      const glowAlpha = isDark ? 0.15 : 0.1
+
+      const bg = `rgba(${r},${g},${b},${bgAlpha})`
+      const border = `rgba(${r},${g},${b},${borderAlpha})`
+      const bgHover = `rgba(${r},${g},${b},${hoverAlpha})`
+      const glow = `rgba(${r},${g},${b},${glowAlpha})`
+
+      card.style.setProperty('--card-dynamic-bg', bg)
+      card.style.setProperty('--card-dynamic-border', border)
+      card.style.setProperty('--card-dynamic-bg-hover', bgHover)
+      card.style.setProperty('--card-dynamic-glow', glow)
+      card.style.setProperty('--card-dynamic-shadow', `0 8px 32px rgba(${r},${g},${b},0.12)`)
+      card.classList.add('has-dynamic-bg')
+      // 保存原始颜色，用于主题切换时重新计算
+      card.setAttribute('data-color-rgb', colorRgb)
+    }
+
+    // 主题切换时，重新计算所有卡片的动态颜色
+    function refreshCardColors() {
+      const isDark = document.documentElement.getAttribute('data-theme') !== 'light'
+      document.querySelectorAll('.agent-card-v11.has-dynamic-bg').forEach(function(card) {
+        const colorRgb = card.getAttribute('data-color-rgb')
+        if (colorRgb) {
+          applyCardColor(card, colorRgb, isDark)
+          // 同时更新图标区域背景
+          const iconWrapper = card.querySelector('.agent-icon-wrapper')
+          if (iconWrapper) {
+            const [r, g, b] = colorRgb.split(',').map(Number)
+            const iconBgAlpha = isDark ? 0.18 : 0.12
+            iconWrapper.style.background = `rgba(${r},${g},${b},${iconBgAlpha})`
+          }
+        }
+      })
+    }
+
+    // Load agents (三列豪华卡片 - V8左右布局)
+    async function loadAgents() {
+      try {
+        const res = await fetch('/api/agents', { headers: { 'Authorization': 'Bearer ' + token } })
+        const data = await res.json()
+        const list = document.getElementById('agentList')
+        list.innerHTML = ''
+        
+        ;(data.agents || []).forEach(function(a) {
+          const card = document.createElement('div')
+          card.className = 'agent-card-v11'
+          card.setAttribute('data-agent-id', a.id)
+          card.setAttribute('data-agent-prompt', a.prompt || '')
+          
+          // 保留姓名编号前缀
+          const agentName = a.name
+          
+          let tagText = ''
+          let tagIcon = ''
+          if (a.id >= 1 && a.id <= 3) { tagText = 'IP定位'; tagIcon = 'fa-compass' }
+          else if (a.id >= 4 && a.id <= 6) { tagText = '公域运营'; tagIcon = 'fa-globe' }
+          else if (a.id >= 7 && a.id <= 9) { tagText = '私域运营'; tagIcon = 'fa-hashtag' }
+          else { tagText = 'AI助手'; tagIcon = 'fa-robot' }
+          
+          // 判断icon是emoji还是图片URL
+          let iconHtml = ''
+          if (a.icon) {
+            if (a.icon.startsWith('http') || a.icon.startsWith('/') || a.icon.endsWith('.png') || a.icon.endsWith('.jpg') || a.icon.endsWith('.svg')) {
+              iconHtml = '<img src="' + a.icon + '" alt="' + agentName + '">'
+            } else {
+              iconHtml = '<span style="font-size:38px;">' + a.icon + '</span>'
+            }
+          } else {
+            iconHtml = '<span style="font-size:38px;">🤖</span>'
+          }
+          
+          card.innerHTML =
+            '<div class="agent-icon-wrapper">' + iconHtml + '</div>' +
+            '<div class="agent-content">' +
+              '<div class="agent-name-v11">' + agentName + '</div>' +
+              '<div class="agent-desc-v11">' + (a.description || '暂无描述') + '</div>' +
+              (a.bot_id && isAdmin ? '<div class="agent-bot-id" style="font-size:11px; color:var(--text-muted); font-family:monospace; margin-top:4px;">Bot ID: ' + a.bot_id + '</div>' : '') +
+              '<div class="agent-tag"><i class="fa-solid ' + tagIcon + '"></i> ' + tagText + '</div>' +
+            '</div>' +
+            '<div class="agent-arrow"><i class="fa-solid fa-arrow-right"></i></div>'
+          
+          card.onclick = function() {
+            const p = a.prompt || '';
+            window.location.href = '/chat.html?agent=' + a.id + (p ? '&prompt=' + encodeURIComponent(p) : '')
+          }
+
+          list.appendChild(card)
+
+          // 如果是图片图标，提取主色调并应用到卡片
+          if (a.icon && (a.icon.startsWith('http') || a.icon.startsWith('/') || a.icon.endsWith('.png') || a.icon.endsWith('.jpg') || a.icon.endsWith('.svg'))) {
+            const isDark = document.documentElement.getAttribute('data-theme') !== 'light'
+            extractDominantColor(a.icon, function(colorRgb) {
+              if (colorRgb) {
+                applyCardColor(card, colorRgb, isDark)
+                // 同时给图标区域也加同色背景
+                const iconWrapper = card.querySelector('.agent-icon-wrapper')
+                if (iconWrapper) {
+                  const [r, g, b] = colorRgb.split(',').map(Number)
+                  const iconBgAlpha = isDark ? 0.18 : 0.12
+                  iconWrapper.style.background = `rgba(${r},${g},${b},${iconBgAlpha})`
+                  iconWrapper.classList.add('has-dynamic-bg')
+                }
+              }
+            })
+          }
+        })
+      } catch (e) {
+        console.error('Load agents failed:', e)
+      }
+    }
+
+    // Init
+    if (!token) { location.href = '/login.html' }
+    loadAgents()
+  </script>
+</body>
+</html>
