@@ -263,12 +263,12 @@
   <nav class="fixed top-0 w-full z-50 glass-nav transition-all duration-300">
     <div class="max-w-7xl mx-auto px-6 h-20 flex justify-between items-center">
       <div class="flex items-center gap-3">
-        <a href="/admin.html" class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white font-bold text-xl shadow-lg shadow-blue-500/20">
-          冯
+        <a href="/admin.html" class="flex-shrink-0 w-10 h-10 rounded-xl flex items-center justify-center">
+          <img src="/logo_36.png" alt="云策智能AI平台" width="36" height="36" class="rounded-xl">
         </a>
         <div class="leading-none hidden sm:block">
           <h1 class="font-bold text-lg tracking-wide text-gradient">云策智能AI平台</h1>
-          <span style="color: var(--text-muted); font-size: 12px;">后台管理 · 用户与会员</span>
+          <span style="color: var(--text-muted); font-size: 12px;">后台管理</span>
         </div>
       </div>
 
@@ -290,103 +290,226 @@
 
   <!-- 主内容区 -->
   <main class="max-w-7xl mx-auto px-6 py-8" style="margin-top: 120px;">
-    <!-- 页头 -->
-    <div class="flex items-center justify-between mb-8">
-      <div class="flex items-center gap-4">
-        <div class="w-12 h-12 rounded-xl flex items-center justify-center" style="background: var(--accent-gradient);">
-          <i class="fa-solid fa-users-gear text-white text-lg"></i>
-        </div>
-        <div>
-          <h2 class="font-bold text-xl" style="color: var(--text-primary);">用户管理</h2>
-          <p class="text-sm" style="color: var(--text-muted);">添加、编辑、删除用户及会员信息</p>
-        </div>
-      </div>
-      <button onclick="openModal('addModal')" class="btn-primary px-6 py-3 rounded-xl text-white font-medium text-sm tracking-wide flex items-center gap-2">
-        <i class="fa-solid fa-plus"></i>
-        <span>添加用户</span>
+    <!-- Tab 切换 -->
+    <div class="flex items-center gap-2 mb-8">
+      <button class="tab-btn active" id="tabUsersBtn" onclick="switchTab('users')">
+        <i class="fa-solid fa-users mr-2"></i>用户管理
+      </button>
+      <button class="tab-btn" id="tabStatsBtn" onclick="switchTab('stats')">
+        <i class="fa-solid fa-chart-bar mr-2"></i>数据统计
       </button>
     </div>
 
-    <!-- 统计卡片 -->
-    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
-      <div class="premium-card p-5">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center"><i class="fa-solid fa-users text-blue-400 text-sm"></i></div>
+    <!-- ====== Tab: 用户管理 ====== -->
+    <div id="tab-users" class="tab-content">
+      <!-- 页头 -->
+      <div class="flex items-center justify-between mb-6">
+        <div class="flex items-center gap-4">
+          <div class="w-12 h-12 rounded-xl flex items-center justify-center" style="background: var(--accent-gradient);">
+            <i class="fa-solid fa-users-gear text-white text-lg"></i>
+          </div>
           <div>
-            <div id="totalUsers" class="text-2xl font-bold" style="color: var(--text-primary);">0</div>
-            <div class="text-xs" style="color: var(--text-muted);">总用户数</div>
+            <h2 class="font-bold text-xl" style="color: var(--text-primary);">用户管理</h2>
+            <p class="text-sm" style="color: var(--text-muted);">添加、编辑、删除用户及会员信息</p>
+          </div>
+        </div>
+        <button onclick="openModal('addModal')" class="btn-primary px-6 py-3 rounded-xl text-white font-medium text-sm tracking-wide flex items-center gap-2">
+          <i class="fa-solid fa-plus"></i>
+          <span>添加用户</span>
+        </button>
+      </div>
+
+      <!-- 统计卡片 -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+        <div class="premium-card p-5">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center"><i class="fa-solid fa-users text-blue-400 text-sm"></i></div>
+            <div>
+              <div id="totalUsers" class="text-2xl font-bold" style="color: var(--text-primary);">0</div>
+              <div class="text-xs" style="color: var(--text-muted);">总用户数</div>
+            </div>
+          </div>
+        </div>
+        <div class="premium-card p-5">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-green-500/10 flex items-center justify-center"><i class="fa-solid fa-crown text-green-400 text-sm"></i></div>
+            <div>
+              <div id="activeMembers" class="text-2xl font-bold" style="color: var(--text-primary);">0</div>
+              <div class="text-xs" style="color: var(--text-muted);">有效会员</div>
+            </div>
+          </div>
+        </div>
+        <div class="premium-card p-5">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-yellow-500/10 flex items-center justify-center"><i class="fa-solid fa-calendar text-yellow-400 text-sm"></i></div>
+            <div>
+              <div id="monthlyUsers" class="text-2xl font-bold" style="color: var(--text-primary);">0</div>
+              <div class="text-xs" style="color: var(--text-muted);">月度会员</div>
+            </div>
+          </div>
+        </div>
+        <div class="premium-card p-5">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-purple-500/10 flex items-center justify-center"><i class="fa-solid fa-star text-purple-400 text-sm"></i></div>
+            <div>
+              <div id="yearlyUsers" class="text-2xl font-bold" style="color: var(--text-primary);">0</div>
+              <div class="text-xs" style="color: var(--text-muted);">年度会员</div>
+            </div>
           </div>
         </div>
       </div>
-      <div class="premium-card p-5">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-green-500/10 flex items-center justify-center"><i class="fa-solid fa-crown text-green-400 text-sm"></i></div>
-          <div>
-            <div id="activeMembers" class="text-2xl font-bold" style="color: var(--text-primary);">0</div>
-            <div class="text-xs" style="color: var(--text-muted);">有效会员</div>
+
+      <!-- 用户列表 -->
+      <div class="premium-card overflow-hidden">
+        <div class="p-4 border-b" style="border-color: var(--border-color);">
+          <div class="flex items-center gap-3">
+            <div class="relative flex-1 max-w-sm">
+              <i class="fa-solid fa-search absolute left-4 top-1/2 -translate-y-1/2 text-xs" style="color: var(--text-muted);"></i>
+              <input type="text" id="searchInput" oninput="filterUsers()" placeholder="搜索手机号或名称..."
+                class="input-field w-full pl-10 pr-4 py-2.5 rounded-xl text-sm">
+            </div>
+            <select id="filterStatus" onchange="filterUsers()" class="input-field px-4 py-2.5 rounded-xl text-sm">
+              <option value="all">全部用户</option>
+              <option value="active">有效会员</option>
+              <option value="expired">已过期</option>
+              <option value="none">非会员</option>
+            </select>
           </div>
         </div>
-      </div>
-      <div class="premium-card p-5">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-yellow-500/10 flex items-center justify-center"><i class="fa-solid fa-calendar text-yellow-400 text-sm"></i></div>
-          <div>
-            <div id="monthlyUsers" class="text-2xl font-bold" style="color: var(--text-primary);">0</div>
-            <div class="text-xs" style="color: var(--text-muted);">月度会员</div>
-          </div>
+        <div style="overflow-x: auto;">
+          <table class="w-full text-sm">
+            <thead>
+              <tr style="border-bottom: 1px solid var(--border-color);">
+                <th class="text-left px-4 py-3 font-medium" style="color: var(--text-muted);">名称</th>
+                <th class="text-left px-4 py-3 font-medium" style="color: var(--text-muted);">手机号</th>
+                <th class="text-left px-4 py-3 font-medium" style="color: var(--text-muted);">会员类型</th>
+                <th class="text-left px-4 py-3 font-medium" style="color: var(--text-muted);">到期时间</th>
+                <th class="text-left px-4 py-3 font-medium" style="color: var(--text-muted);">剩余</th>
+                <th class="text-left px-4 py-3 font-medium" style="color: var(--text-muted);">状态</th>
+                <th class="text-left px-4 py-3 font-medium" style="color: var(--text-muted);">可见范围</th>
+                <th class="text-left px-4 py-3 font-medium" style="color: var(--text-muted);">注册时间</th>
+                <th class="text-right px-4 py-3 font-medium" style="color: var(--text-muted);">操作</th>
+              </tr>
+            </thead>
+            <tbody id="userTableBody"></tbody>
+          </table>
         </div>
-      </div>
-      <div class="premium-card p-5">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-purple-500/10 flex items-center justify-center"><i class="fa-solid fa-star text-purple-400 text-sm"></i></div>
-          <div>
-            <div id="yearlyUsers" class="text-2xl font-bold" style="color: var(--text-primary);">0</div>
-            <div class="text-xs" style="color: var(--text-muted);">年度会员</div>
-          </div>
+        <div id="emptyState" class="text-center py-12 hidden" style="color: var(--text-muted);">
+          <i class="fa-solid fa-users-slash text-3xl mb-3 block"></i>
+          <p>暂无用户数据</p>
         </div>
       </div>
     </div>
 
-    <!-- 用户列表 -->
-    <div class="premium-card overflow-hidden">
-      <!-- 搜索栏 -->
-      <div class="p-4 border-b" style="border-color: var(--border-color);">
-        <div class="flex items-center gap-3">
-          <div class="relative flex-1 max-w-sm">
-            <i class="fa-solid fa-search absolute left-4 top-1/2 -translate-y-1/2 text-xs" style="color: var(--text-muted);"></i>
-            <input type="text" id="searchInput" oninput="filterUsers()" placeholder="搜索手机号或名称..."
-              class="input-field w-full pl-10 pr-4 py-2.5 rounded-xl text-sm">
-          </div>
-          <select id="filterStatus" onchange="filterUsers()" class="input-field px-4 py-2.5 rounded-xl text-sm">
-            <option value="all">全部用户</option>
-            <option value="active">有效会员</option>
-            <option value="expired">已过期</option>
-            <option value="none">非会员</option>
-          </select>
+    <!-- ====== Tab: 数据统计 ====== -->
+    <div id="tab-stats" class="tab-content" style="display:none;">
+
+      <!-- 概览卡片 -->
+      <div class="flex items-center gap-4 mb-6">
+        <div class="w-12 h-12 rounded-xl flex items-center justify-center" style="background: var(--accent-gradient);">
+          <i class="fa-solid fa-chart-bar text-white text-lg"></i>
+        </div>
+        <div>
+          <h2 class="font-bold text-xl" style="color: var(--text-primary);">数据统计</h2>
+          <p class="text-sm" style="color: var(--text-muted);">平台使用数据总览与排行</p>
         </div>
       </div>
 
-      <!-- 表格 -->
-      <div style="overflow-x: auto;">
-        <table class="w-full text-sm">
-          <thead>
-            <tr style="border-bottom: 1px solid var(--border-color);">
-              <th class="text-left px-4 py-3 font-medium" style="color: var(--text-muted);">名称</th>
-              <th class="text-left px-4 py-3 font-medium" style="color: var(--text-muted);">手机号</th>
-              <th class="text-left px-4 py-3 font-medium" style="color: var(--text-muted);">会员类型</th>
-              <th class="text-left px-4 py-3 font-medium" style="color: var(--text-muted);">到期时间</th>
-              <th class="text-left px-4 py-3 font-medium" style="color: var(--text-muted);">剩余</th>
-              <th class="text-left px-4 py-3 font-medium" style="color: var(--text-muted);">状态</th>
-              <th class="text-left px-4 py-3 font-medium" style="color: var(--text-muted);">注册时间</th>
-              <th class="text-right px-4 py-3 font-medium" style="color: var(--text-muted);">操作</th>
-            </tr>
-          </thead>
-          <tbody id="userTableBody"></tbody>
-        </table>
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-6" id="statsOverview">
+        <div class="premium-card p-4 text-center">
+          <div class="text-xs mb-1" style="color: var(--text-muted);">总用户数</div>
+          <div id="statTotalUsers" class="text-2xl font-bold text-gradient">-</div>
+        </div>
+        <div class="premium-card p-4 text-center">
+          <div class="text-xs mb-1" style="color: var(--text-muted);">本月活跃用户</div>
+          <div id="statActiveUsers" class="text-2xl font-bold" style="color: #22c55e;">-</div>
+        </div>
+        <div class="premium-card p-4 text-center">
+          <div class="text-xs mb-1" style="color: var(--text-muted);">总对话次数</div>
+          <div id="statTotalMsgs" class="text-2xl font-bold" style="color: var(--accent-blue);">-</div>
+        </div>
+        <div class="premium-card p-4 text-center">
+          <div class="text-xs mb-1" style="color: var(--text-muted);">本月对话</div>
+          <div id="statMonthMsgs" class="text-2xl font-bold" style="color: #f59e0b;">-</div>
+        </div>
+        <div class="premium-card p-4 text-center">
+          <div class="text-xs mb-1" style="color: var(--text-muted);">总 Token 消耗</div>
+          <div id="statTotalTokens" class="text-2xl font-bold" style="color: #a78bfa;">-</div>
+        </div>
+        <div class="premium-card p-4 text-center">
+          <div class="text-xs mb-1" style="color: var(--text-muted);">本月 Token</div>
+          <div id="statMonthTokens" class="text-2xl font-bold" style="color: #f472b6;">-</div>
+        </div>
       </div>
-      <div id="emptyState" class="text-center py-12 hidden" style="color: var(--text-muted);">
-        <i class="fa-solid fa-users-slash text-3xl mb-3 block"></i>
-        <p>暂无用户数据</p>
+
+      <!-- 用户 Token 排行 + 智能体排行 -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+        <div class="premium-card overflow-hidden">
+          <div class="p-4 border-b flex items-center justify-between" style="border-color: var(--border-color);">
+            <h3 class="font-bold text-sm" style="color: var(--text-primary);"><i class="fa-solid fa-ranking-star mr-2" style="color: var(--accent-blue);"></i>用户 Token 用量排行</h3>
+          </div>
+          <div style="overflow-x: auto;">
+            <table class="w-full text-sm">
+              <thead>
+                <tr style="border-bottom: 1px solid var(--border-color);">
+                  <th class="text-left px-4 py-2.5 font-medium text-xs" style="color: var(--text-muted);">#</th>
+                  <th class="text-left px-4 py-2.5 font-medium text-xs" style="color: var(--text-muted);">用户</th>
+                  <th class="text-right px-4 py-2.5 font-medium text-xs" style="color: var(--text-muted);">对话数</th>
+                  <th class="text-right px-4 py-2.5 font-medium text-xs" style="color: var(--text-muted);">API 调用</th>
+                  <th class="text-right px-4 py-2.5 font-medium text-xs" style="color: var(--text-muted);">总 Token</th>
+                  <th class="text-right px-4 py-2.5 font-medium text-xs" style="color: var(--text-muted);">最后使用</th>
+                </tr>
+              </thead>
+              <tbody id="userUsageBody"></tbody>
+            </table>
+          </div>
+          <div id="userUsageEmpty" class="text-center py-8 hidden" style="color: var(--text-muted);">
+            <i class="fa-solid fa-chart-simple text-2xl mb-2 block"></i>
+            <p class="text-sm">暂无数据</p>
+          </div>
+        </div>
+
+        <div class="premium-card overflow-hidden">
+          <div class="p-4 border-b flex items-center justify-between" style="border-color: var(--border-color);">
+            <h3 class="font-bold text-sm" style="color: var(--text-primary);"><i class="fa-solid fa-robot mr-2" style="color: #a78bfa;"></i>智能体使用排行</h3>
+          </div>
+          <div style="overflow-x: auto;">
+            <table class="w-full text-sm">
+              <thead>
+                <tr style="border-bottom: 1px solid var(--border-color);">
+                  <th class="text-left px-4 py-2.5 font-medium text-xs" style="color: var(--text-muted);">#</th>
+                  <th class="text-left px-4 py-2.5 font-medium text-xs" style="color: var(--text-muted);">智能体</th>
+                  <th class="text-right px-4 py-2.5 font-medium text-xs" style="color: var(--text-muted);">用户数</th>
+                  <th class="text-right px-4 py-2.5 font-medium text-xs" style="color: var(--text-muted);">消息数</th>
+                  <th class="text-right px-4 py-2.5 font-medium text-xs" style="color: var(--text-muted);">Token 消耗</th>
+                </tr>
+              </thead>
+              <tbody id="agentUsageBody"></tbody>
+            </table>
+          </div>
+          <div id="agentUsageEmpty" class="text-center py-8 hidden" style="color: var(--text-muted);">
+            <i class="fa-solid fa-microchip text-2xl mb-2 block"></i>
+            <p class="text-sm">暂无数据</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 最近用户选题 -->
+      <div class="premium-card overflow-hidden">
+        <div class="p-4 border-b flex items-center justify-between" style="border-color: var(--border-color);">
+          <h3 class="font-bold text-sm" style="color: var(--text-primary);"><i class="fa-solid fa-message mr-2" style="color: #f59e0b;"></i>最近用户选题内容</h3>
+          <div class="flex items-center gap-2">
+            <select id="recentAgentFilter" onchange="loadRecentMessages()" class="input-field px-3 py-1.5 rounded-lg text-xs" style="max-width: 180px;">
+              <option value="">全部智能体</option>
+            </select>
+            <span id="recentCount" class="text-xs" style="color: var(--text-muted);"></span>
+          </div>
+        </div>
+        <div id="recentMessagesList"></div>
+        <div id="recentMessagesEmpty" class="text-center py-8 hidden" style="color: var(--text-muted);">
+          <i class="fa-solid fa-comment-slash text-2xl mb-2 block"></i>
+          <p class="text-sm">暂无对话记录</p>
+        </div>
       </div>
     </div>
   </main>
@@ -464,6 +587,24 @@
           <label class="block text-sm font-medium mb-2" style="color: var(--text-secondary);"><i class="fa-solid fa-calendar-days mr-1"></i>到期日期</label>
           <input type="date" id="editExpiry"
             class="input-field w-full px-4 py-3 rounded-xl text-sm">
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-2" style="color: var(--text-secondary);"><i class="fa-solid fa-eye mr-1"></i>可见智能体系列</label>
+          <div class="flex gap-3">
+            <label class="flex items-center gap-2 px-4 py-2.5 rounded-xl cursor-pointer" style="background: var(--bg-secondary);border:1px solid var(--border-color);" for="editS1">
+              <input type="checkbox" id="editS1" value="1" class="w-4 h-4 rounded" style="accent-color: var(--accent-blue);" onchange="validateEditSeries()">
+              <span class="text-sm" style="color: var(--text-primary);">1xx 商业运营</span>
+            </label>
+            <label class="flex items-center gap-2 px-4 py-2.5 rounded-xl cursor-pointer" style="background: var(--bg-secondary);border:1px solid var(--border-color);" for="editS2">
+              <input type="checkbox" id="editS2" value="2" class="w-4 h-4 rounded" style="accent-color: var(--accent-blue);" onchange="validateEditSeries()">
+              <span class="text-sm" style="color: var(--text-primary);">2xx 企业培训</span>
+            </label>
+            <label class="flex items-center gap-2 px-4 py-2.5 rounded-xl cursor-pointer" style="background: var(--bg-secondary);border:1px solid var(--border-color);" for="editS3">
+              <input type="checkbox" id="editS3" value="3" class="w-4 h-4 rounded" style="accent-color: var(--accent-blue);" onchange="validateEditSeries()">
+              <span class="text-sm" style="color: var(--text-primary);">3xx 财务智能</span>
+            </label>
+          </div>
+          <div id="editSeriesError" class="text-xs mt-1" style="color: var(--danger);display:none;">至少选择一个系列</div>
         </div>
         <div class="flex gap-3">
           <button type="submit" class="btn-primary flex-1 py-3 rounded-xl text-white font-medium text-sm tracking-wide">
@@ -582,6 +723,156 @@
       document.getElementById('editExpiryGroup').style.display = type ? 'block' : 'none'
     }
 
+    // Tab 切换
+    function switchTab(tab) {
+      document.getElementById('tab-users').style.display = tab === 'users' ? 'block' : 'none'
+      document.getElementById('tab-stats').style.display = tab === 'stats' ? 'block' : 'none'
+      document.getElementById('tabUsersBtn').classList.toggle('active', tab === 'users')
+      document.getElementById('tabStatsBtn').classList.toggle('active', tab === 'stats')
+      if (tab === 'stats') loadStats()
+    }
+
+    // 加载统计数据
+    async function loadStats() {
+      try {
+        const [overviewRes, userUsageRes, agentUsageRes, recentRes, agentsRes] = await Promise.all([
+          fetch('/api/admin/stats/overview', { headers: { 'Authorization': 'Bearer ' + token } }),
+          fetch('/api/admin/stats/user-usage?limit=20', { headers: { 'Authorization': 'Bearer ' + token } }),
+          fetch('/api/admin/stats/agent-usage', { headers: { 'Authorization': 'Bearer ' + token } }),
+          fetch('/api/admin/stats/recent-messages?limit=30', { headers: { 'Authorization': 'Bearer ' + token } }),
+          fetch('/api/agents', { headers: { 'Authorization': 'Bearer ' + token } })
+        ])
+
+        const overview = overviewRes.ok ? await overviewRes.json() : null
+        const userUsage = userUsageRes.ok ? await userUsageRes.json() : null
+        const agentUsage = agentUsageRes.ok ? await agentUsageRes.json() : null
+        const recent = recentRes.ok ? await recentRes.json() : null
+        const agents = agentsRes.ok ? await agentsRes.json() : null
+
+        // 概览卡片
+        if (overview && overview.success) {
+          const d = overview.data
+          document.getElementById('statTotalUsers').textContent = d.total_users || 0
+          document.getElementById('statActiveUsers').textContent = d.monthly_active_users || 0
+          document.getElementById('statTotalMsgs').textContent = d.total_messages || 0
+          document.getElementById('statMonthMsgs').textContent = d.monthly_messages || 0
+          document.getElementById('statTotalTokens').textContent = formatNumber(d.total_tokens || 0)
+          document.getElementById('statMonthTokens').textContent = formatNumber(d.monthly_tokens || 0)
+        }
+
+        // 用户 Token 排行
+        if (userUsage && userUsage.success) {
+          renderUserUsage(userUsage.data)
+        }
+
+        // 智能体排行
+        if (agentUsage && agentUsage.success) {
+          renderAgentUsage(agentUsage.data)
+        }
+
+        // 最近选题
+        if (recent && recent.success) {
+          renderRecentMessages(recent.data)
+        }
+
+        // 填充智能体筛选下拉框
+        if (agents && agents.success) {
+          const sel = document.getElementById('recentAgentFilter')
+          // 保留第一个"全部"选项，清空其余
+          while (sel.options.length > 1) sel.remove(1)
+          agents.agents.forEach(a => {
+            const opt = document.createElement('option')
+            opt.value = a.id
+            opt.textContent = a.name
+            sel.appendChild(opt)
+          })
+        }
+      } catch (e) {
+        showToast('加载统计数据失败: ' + e.message, 'error')
+      }
+    }
+
+    function formatNumber(n) {
+      if (n >= 1000000) return (n / 1000000).toFixed(1) + 'M'
+      if (n >= 1000) return (n / 1000).toFixed(1) + 'K'
+      return n.toString()
+    }
+
+    function renderUserUsage(data) {
+      const tbody = document.getElementById('userUsageBody')
+      const empty = document.getElementById('userUsageEmpty')
+      if (!data || !data.length) { empty.classList.remove('hidden'); return }
+      empty.classList.add('hidden')
+      tbody.innerHTML = data.map((u, i) => {
+        const name = u.username || u.phone.replace(/(\d{3})\d{4}(\d{4})/, '$1****$2')
+        return '<tr style="border-bottom: 1px solid var(--border-color);">' +
+          '<td class="px-4 py-2.5 text-xs" style="color: var(--text-muted);">' + (i+1) + '</td>' +
+          '<td class="px-4 py-2.5 font-medium text-xs" style="color: var(--text-primary);">' + name + '</td>' +
+          '<td class="px-4 py-2.5 text-right text-xs" style="color: var(--text-secondary);">' + (u.conversations || 0) + '</td>' +
+          '<td class="px-4 py-2.5 text-right text-xs" style="color: var(--text-secondary);">' + (u.api_calls || 0) + '</td>' +
+          '<td class="px-4 py-2.5 text-right text-xs font-mono" style="color: var(--accent-blue);">' + formatNumber(u.total_tokens) + '</td>' +
+          '<td class="px-4 py-2.5 text-right text-xs" style="color: var(--text-muted);">' + (u.last_used ? u.last_used.split(' ')[0] : '-') + '</td>' +
+        '</tr>'
+      }).join('')
+    }
+
+    function renderAgentUsage(data) {
+      const tbody = document.getElementById('agentUsageBody')
+      const empty = document.getElementById('agentUsageEmpty')
+      if (!data || !data.length) { empty.classList.remove('hidden'); return }
+      empty.classList.add('hidden')
+      tbody.innerHTML = data.map((a, i) => {
+        return '<tr style="border-bottom: 1px solid var(--border-color);">' +
+          '<td class="px-4 py-2.5 text-xs" style="color: var(--text-muted);">' + (i+1) + '</td>' +
+          '<td class="px-4 py-2.5 font-medium text-xs" style="color: var(--text-primary);">' + (a.name || '智能体' + a.id) + '</td>' +
+          '<td class="px-4 py-2.5 text-right text-xs" style="color: var(--text-secondary);">' + (a.unique_users || 0) + '</td>' +
+          '<td class="px-4 py-2.5 text-right text-xs" style="color: var(--text-secondary);">' + (a.message_count || 0) + '</td>' +
+          '<td class="px-4 py-2.5 text-right text-xs font-mono" style="color: #a78bfa;">' + formatNumber(a.total_tokens) + '</td>' +
+        '</tr>'
+      }).join('')
+    }
+
+    function renderRecentMessages(data) {
+      const container = document.getElementById('recentMessagesList')
+      const empty = document.getElementById('recentMessagesEmpty')
+      document.getElementById('recentCount').textContent = data && data.length ? '共 ' + data.length + ' 条' : ''
+      if (!data || !data.length) { empty.classList.remove('hidden'); return }
+      empty.classList.add('hidden')
+      container.innerHTML = data.map(m => {
+        const name = m.username || (m.phone ? m.phone.replace(/(\d{3})\d{4}(\d{4})/, '$1****$2') : '未知')
+        const agentName = m.agent_name || '-'
+        const date = m.created_at ? m.created_at.split(' ')[0] : ''
+        const content = (m.content || '').substring(0, 120)
+        return '<div class="p-4 border-b" style="border-color: var(--border-color);">' +
+          '<div class="flex items-center justify-between mb-1">' +
+            '<span class="text-xs font-medium" style="color: var(--accent-blue);">' + name + '</span>' +
+            '<span class="text-xs" style="color: var(--text-muted);">' + agentName + ' · ' + date + '</span>' +
+          '</div>' +
+          '<p class="text-sm" style="color: var(--text-secondary); line-height: 1.5;">' + escapeHtml(content) + (m.content && m.content.length > 120 ? '...' : '') + '</p>' +
+        '</div>'
+      }).join('')
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div')
+      div.textContent = text
+      return div.innerHTML
+    }
+
+    // 加载最近选题（带筛选）
+    async function loadRecentMessages() {
+      const agentId = document.getElementById('recentAgentFilter').value
+      let url = '/api/admin/stats/recent-messages?limit=30'
+      if (agentId) url += '&agent_id=' + agentId
+      try {
+        const res = await fetch(url, { headers: { 'Authorization': 'Bearer ' + token } })
+        const data = await res.json()
+        if (data.success) renderRecentMessages(data.data)
+      } catch (e) {
+        showToast('加载选题失败: ' + e.message, 'error')
+      }
+    }
+
     // 加载用户列表
     async function loadUsers() {
       try {
@@ -619,8 +910,16 @@
         const typeText = isAdmin ? '永久' : (u.membership_type === 'monthly' ? '月度' : (u.membership_type === 'yearly' ? '年度' : '-'))
         const phoneDisplay = u.phone ? u.phone.replace(/(\d{3})\d{4}(\d{4})/, '$1****$2') : '-'
         const nameDisplay = u.username || '-'
+        // 可见系列标签
+        var seriesLabels = []
+        var vs = (u.visible_series || '1').split(',')
+        if (vs.includes('1')) seriesLabels.push('商业')
+        if (vs.includes('2')) seriesLabels.push('培训')
+        if (vs.includes('3')) seriesLabels.push('财务')
+        var seriesText = seriesLabels.join('+') || '无'
+        var visSeriesEscaped = (u.visible_series || '1').replace(/'/g, "\\'")
         
-        const editBtn = isAdmin ? '' : '<button onclick="openEdit(' + u.id + ',\'' + (u.username || '') + '\',\'' + u.phone + '\',\'' + (u.membership_type || '') + '\',\'' + (u.membership_expires || '') + '\')" class="w-8 h-8 rounded-lg flex items-center justify-center" style="background: rgba(0,212,255,0.1); color: var(--accent-blue);" title="编辑会员"><i class="fa-solid fa-crown text-xs"></i></button>'
+        const editBtn = isAdmin ? '' : '<button onclick="openEdit(' + u.id + ',\'' + (u.username || '') + '\',\'' + u.phone + '\',\'' + (u.membership_type || '') + '\',\'' + (u.membership_expires || '') + '\',\'' + visSeriesEscaped + '\')" class="w-8 h-8 rounded-lg flex items-center justify-center" style="background: rgba(0,212,255,0.1); color: var(--accent-blue);" title="编辑会员"><i class="fa-solid fa-crown text-xs"></i></button>'
         const pwBtn = isAdmin ? '' : '<button onclick="openPassword(' + u.id + ',\'' + u.phone + '\')" class="w-8 h-8 rounded-lg flex items-center justify-center" style="background: rgba(251,191,36,0.1); color: #f59e0b;" title="重置密码"><i class="fa-solid fa-key text-xs"></i></button>'
         const delBtn = isAdmin ? '' : '<button onclick="openDelete(' + u.id + ',\'' + u.phone + '\')" class="w-8 h-8 rounded-lg flex items-center justify-center" style="background: rgba(239,68,68,0.1); color: var(--danger);" title="删除用户"><i class="fa-solid fa-trash-can text-xs"></i></button>'
         const actionBtns = isAdmin ? '<span style="color: var(--text-muted);font-size:12px;">不可操作</span>' : '<div class="flex items-center justify-end gap-1.5">' + editBtn + pwBtn + delBtn + '</div>'
@@ -632,6 +931,7 @@
           '<td class="px-4 py-3.5" style="color: var(--text-secondary);">' + (u.membership_expires ? u.membership_expires.split(' ')[0] : '-') + '</td>' +
           '<td class="px-4 py-3.5">' + (isAdmin ? '永久' : (u.days_left > 0 ? u.days_left + '天' : '-')) + '</td>' +
           '<td class="px-4 py-3.5"><span class="status-badge ' + statusClass + '">' + statusText + '</span></td>' +
+          '<td class="px-4 py-3.5" style="color: var(--text-muted);font-size:12px;">' + seriesText + '</td>' +
           '<td class="px-4 py-3.5" style="color: var(--text-muted);font-size:12px;">' + (u.created_at ? u.created_at.split(' ')[0] : '-') + '</td>' +
           '<td class="px-4 py-3.5 text-right">' + actionBtns + '</td>' +
         '</tr>'
@@ -720,41 +1020,72 @@
     }
 
     // 编辑会员
-    function openEdit(id, username, phone, type, expiry) {
+    function openEdit(id, username, phone, type, expiry, visibleSeries) {
       document.getElementById('editUserId').value = id
       document.getElementById('editUserPhone').textContent = (username || '') + ' ' + phone.replace(/(\d{3})\d{4}(\d{4})/, '$1****$2')
       document.getElementById('editType').value = type || ''
       document.getElementById('editExpiry').value = expiry ? expiry.split(' ')[0] : ''
+      // 设置可见系列复选框
+      var seriesArr = (visibleSeries || '1').split(',')
+      document.getElementById('editS1').checked = seriesArr.includes('1')
+      document.getElementById('editS2').checked = seriesArr.includes('2')
+      document.getElementById('editS3').checked = seriesArr.includes('3')
+      document.getElementById('editSeriesError').style.display = 'none'
       toggleEditExpiry()
       openModal('editModal')
     }
 
+    function validateEditSeries() {
+      var s1 = document.getElementById('editS1').checked
+      var s2 = document.getElementById('editS2').checked
+      var s3 = document.getElementById('editS3').checked
+      var err = document.getElementById('editSeriesError')
+      if (!s1 && !s2 && !s3) { err.style.display = 'block'; return false }
+      err.style.display = 'none'; return true
+    }
+
     async function updateMembership(e) {
       e.preventDefault()
+      if (!validateEditSeries()) return
       const id = document.getElementById('editUserId').value
       const type = document.getElementById('editType').value
       const expiry = document.getElementById('editExpiry').value
+      // 收集可见系列
+      var series = []
+      if (document.getElementById('editS1').checked) series.push('1')
+      if (document.getElementById('editS2').checked) series.push('2')
+      if (document.getElementById('editS3').checked) series.push('3')
+      const visibleSeries = series.join(',')
       const btn = e.target.querySelector('button[type="submit"]')
       
       btn.disabled = true
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i>保存中...'
       
       try {
-        const res = await fetch('/api/admin/users/' + id + '/membership', {
-          method: 'PUT',
-          headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            membership_type: type || null,
-            membership_expires: expiry ? expiry + ' 23:59:59' : null
+        // 同步更新会员信息和可见系列
+        const [mRes, sRes] = await Promise.all([
+          fetch('/api/admin/users/' + id + '/membership', {
+            method: 'PUT',
+            headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              membership_type: type || null,
+              membership_expires: expiry ? expiry + ' 23:59:59' : null
+            })
+          }),
+          fetch('/api/admin/users/' + id + '/visible-series', {
+            method: 'PUT',
+            headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ visible_series: visibleSeries })
           })
-        })
-        const data = await res.json()
-        if (data.success) {
+        ])
+        const mData = await mRes.json()
+        const sData = await sRes.json()
+        if (mData.success && sData.success) {
           showToast('✅ 会员信息已更新', 'success')
           closeModal('editModal')
           await loadUsers()
         } else {
-          showToast(data.error || '更新失败', 'error')
+          showToast((mData.error || sData.error || '更新失败'), 'error')
         }
       } catch (e) {
         showToast('更新失败: ' + e.message, 'error')

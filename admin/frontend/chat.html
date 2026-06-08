@@ -3,24 +3,14 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
+  <meta http-equiv="Pragma" content="no-cache"/>
+  <meta http-equiv="Expires" content="0"/>
   <title>对话 - 云策智能AI平台</title>
-  <script src="https://cdn.tailwindcss.com">
-// 手机端输入栏自适应
-function adjustInputBar() {
-  const inputBar = document.getElementById('inputBar');
-  if (!inputBar) return;
-  if (window.innerWidth < 768) {
-    inputBar.style.padding = '10px 12px';
-  } else {
-    inputBar.style.padding = '12px 24px';
-  }
-}
-window.addEventListener('resize', adjustInputBar);
-adjustInputBar();
-
-</script>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.cn"/>
+  <link href="https://fonts.googleapis.cn/css2?family=Noto+Sans+SC:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"/>
+  <noscript><link href="https://fonts.googleapis.cn/css2?family=Noto+Sans+SC:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/></noscript>
+  <link rel="stylesheet" href="/assets/fontawesome/css/all.min.css"/>
   
   <script>
     tailwind.config = {
@@ -34,11 +24,28 @@ adjustInputBar();
   </script>
   
   <style>
+    /* Tailwind 替代：极简工具类（移除CDN依赖） */
+    .flex { display: flex; }
+    .flex-col { flex-direction: column; }
+    .flex-row-reverse { flex-direction: row-reverse; }
+    .items-center { align-items: center; }
+    .gap-2 { gap: 8px; }
+    .mb-1 { margin-bottom: 0.25rem; }
+    .ml-auto { margin-left: auto; }
+    .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+    .text-xs { font-size: 0.75rem; line-height: 1rem; }
+    .opacity-50 { opacity: 0.5; }
+    .w-4 { width: 16px; }
+    .h-4 { height: 16px; }
+    .max-w-\[120px\] { max-width: 120px; }
+    .max-w-\[150px\] { max-width: 150px; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     :root {
       --bg-primary: #000000;
       --bg-secondary: #0a0a0a;
       --bg-card: #0f0f0f;
       --bg-card-hover: #1a1a1a;
+      --bg-tooltip: #060606;
       --text-primary: #ffffff;
       --text-secondary: #a1a1aa;
       --text-muted: #71717a;
@@ -55,6 +62,7 @@ adjustInputBar();
       --bg-secondary: #F5F5F5;
       --bg-card: #FFFFFF;
       --bg-card-hover: #F3F4F6;
+      --bg-tooltip: #E8E8EE;
       --text-primary: #111111;
       --text-secondary: #1F2937;
       --text-muted: #374151;
@@ -66,6 +74,11 @@ adjustInputBar();
       --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.10);
       --shadow-glow: 0 0 40px rgba(37, 99, 235, 0.10);
     }
+    /* 亮色主题下 tooltip 边框加深 */
+    [data-theme="light"] #agentTooltip {
+      border-color: #2563EB;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.12), 0 0 12px rgba(37,99,235,0.08);
+    }
     
     * { transition-property: background-color, border-color, color; transition-duration: 0.3s; transition-timing-function: ease-in-out; }
     
@@ -76,6 +89,9 @@ adjustInputBar();
         radial-gradient(circle at 15% 50%, rgba(0, 212, 255, 0.05) 0%, transparent 25%), 
         radial-gradient(circle at 85% 30%, rgba(123, 97, 255, 0.05) 0%, transparent 25%);
       font-family: 'Noto Sans SC', sans-serif;
+      margin: 0;
+      height: 100vh;
+      overflow: hidden;
     }
     [data-theme="light"] body {
       background-image: 
@@ -83,13 +99,748 @@ adjustInputBar();
         radial-gradient(circle at 85% 30%, rgba(124, 58, 237, 0.03) 0%, transparent 25%);
     }
     
-    .glass-nav {
-      background: rgba(0, 0, 0, 0.8);
-      backdrop-filter: blur(20px);
+    /* ===== 桌面端三栏布局 ===== */
+    #desktopLayout {
+      display: flex;
+      height: 100vh;
+      width: 100vw;
+    }
+    @media (max-width: 767px) {
+      #desktopLayout { display: none !important; }
+    }
+    
+    /* 左栏 */
+    .left-panel {
+      width: 220px;
+      min-width: 220px;
+      background: var(--bg-secondary);
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+    .left-panel-header {
+      padding: 16px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .left-panel-header h2 {
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 0.05em;
+    }
+    .agent-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+    }
+    .agent-list::-webkit-scrollbar { width: 4px; }
+    .agent-list::-webkit-scrollbar-thumb { background: #444; border-radius: 2px; }
+    [data-theme="light"] .agent-list::-webkit-scrollbar-thumb { background: #ccc; }
+    
+    .agent-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-bottom: 2px;
+      border-left: 3px solid transparent;
+    }
+    .agent-item:hover {
+      background: var(--bg-card-hover);
+    }
+    .agent-item.active {
+      background: var(--bg-card);
+      border-left: 3px solid var(--accent-blue);
+      box-shadow: var(--shadow-glow);
+    }
+    .agent-item.done {
+      border-left: 3px solid #22c55e;
+    }
+    .agent-item.done .agent-num {
+      background: #22c55e;
+      color: white;
+    }
+    .agent-item.done .agent-item-name::after {
+      content: '';
+    }
+    .agent-step-badge {
+      display: inline-block;
+      font-size: 9px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+      margin-left: 4px;
+      flex-shrink: 0;
+    }
+    .agent-item.done .agent-step-badge {
+      background: rgba(34,197,94,0.15);
+      border-color: #22c55e55;
+      color: #22c55e;
+    }
+    .agent-toggle-done {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid var(--border-color);
+      background: transparent;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: transparent;
+      transition: all 0.2s;
+      opacity: 0;
+    }
+    .agent-item:hover .agent-toggle-done {
+      opacity: 0.5;
+    }
+    .agent-item.done .agent-toggle-done {
+      opacity: 1;
+      border-color: #22c55e;
+      background: #22c55e;
+      color: white;
+    }
+    /* 进度条 */
+    .progress-header {
+      padding: 12px 14px 6px;
       border-bottom: 1px solid var(--border-color);
     }
-    [data-theme="light"] .glass-nav { background: rgba(255, 255, 255, 0.8); }
+    .progress-header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .progress-header-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .progress-header-count {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent-blue);
+    }
+    .progress-bar-track {
+      height: 3px;
+      border-radius: 2px;
+      background: var(--border-color);
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      border-radius: 2px;
+      background: var(--accent-gradient);
+      transition: width 0.5s ease;
+    }
+    /* 上下文注入提示 */
+    .context-banner {
+      margin: 8px 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: rgba(99,102,241,0.08);
+      border: 1px solid rgba(99,102,241,0.2);
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .context-banner i {
+      color: var(--accent-blue);
+      font-size: 14px;
+      margin-top: 1px;
+      flex-shrink: 0;
+    }
+    .context-banner-text {
+      flex: 1;
+      line-height: 1.5;
+    }
+    .context-banner-text strong {
+      color: var(--accent-blue);
+    }
+    .context-banner-preview {
+      margin-top: 4px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      background: var(--bg-card);
+      font-size: 11px;
+      color: var(--text-muted);
+      max-height: 40px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .context-banner-dismiss {
+      cursor: pointer;
+      opacity: 0.4;
+      flex-shrink: 0;
+      font-size: 12px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+    }
+    .context-banner-dismiss:hover { opacity: 0.8; }
+    /* 单智能体步骤进度条 */
+    .step-progress-bar {
+      padding: 10px 16px 8px;
+      border-bottom: 1px solid var(--border-color);
+      background: var(--bg-card);
+    }
+    .step-progress-inner {
+      display: flex;
+      align-items: center;
+      gap: 0;
+    }
+    .step-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      transition: color 0.3s;
+    }
+    .step-item.active {
+      color: var(--accent-blue);
+      font-weight: 600;
+    }
+    .step-item.done {
+      color: #22c55e;
+    }
+    .step-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid var(--border-color);
+      background: var(--bg-card);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      color: transparent;
+      transition: all 0.3s;
+      flex-shrink: 0;
+    }
+    .step-item.active .step-dot {
+      border-color: var(--accent-blue);
+      background: var(--accent-gradient);
+      color: white;
+    }
+    .step-item.done .step-dot {
+      border-color: #22c55e;
+      background: #22c55e;
+      color: white;
+    }
+    .step-connector {
+      flex: 1;
+      height: 2px;
+      background: var(--border-color);
+      margin: 0 4px;
+      min-width: 12px;
+      transition: background 0.3s;
+    }
+    .step-connector.done {
+      background: #22c55e;
+    }
+    .step-item.active .step-connector {
+      background: var(--accent-blue);
+    }
+    .step-label {
+      max-width: 80px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    /* 手机端进度条 */
+    @media (max-width: 767px) {
+      .step-progress-bar { padding: 8px 12px 6px; }
+      .step-label { max-width: 56px; font-size: 10px; }
+      .step-dot { width: 16px; height: 16px; font-size: 8px; }
+    }
+    .agent-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-blue);
+      flex-shrink: 0;
+    }
+    .agent-item.active .agent-num {
+      background: var(--accent-gradient);
+      color: white;
+      border-color: transparent;
+    }
+    .agent-item-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .agent-item-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .agent-item-desc {
+      font-size: 10px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+    .agent-item {
+      position: relative;
+    }
+    /* 桌面端悬浮 tooltip（JS 驱动，浮动在页面之上） */
+    #agentTooltip {
+      position: fixed;
+      z-index: 9999;
+      background: var(--bg-tooltip);
+      color: var(--text-primary);
+      font-size: 12px;
+      line-height: 1.5;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--accent-blue);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.35), 0 0 12px rgba(0,212,255,0.10);
+      white-space: normal;
+      width: 220px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+    #agentTooltip.show {
+      opacity: 1;
+    }
+    /* 手机端弹层（全屏遮罩）保持不动 */
+    .agent-intro-overlay {
+      display: none;
+      position: fixed;
+      top:0; left:0; right:0; bottom:0;
+      background: rgba(0,0,0,0.5);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+    }
+    .agent-intro-overlay.show { display: flex; }
+    .agent-done-icon {
+      color: #22c55e;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
     
+    /* 中栏 */
+    .center-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-width: 0;
+    }
+    .center-nav {
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(20px);
+    }
+    [data-theme="light"] .center-nav { background: rgba(255,255,255,0.6); }
+    .center-nav-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .center-nav-left h1 {
+      font-size: 14px;
+      font-weight: 700;
+      background: var(--accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .center-nav-left .agent-desc {
+      font-size: 10px;
+      color: var(--text-muted);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .center-nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .center-nav-actions button, .center-nav-actions a {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 12px;
+      transition: all 0.2s;
+      text-decoration: none;
+    }
+    .center-nav-actions button:hover, .center-nav-actions a:hover {
+      border-color: var(--accent-blue);
+      color: var(--accent-blue);
+    }
+    
+    .chat-scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+    }
+    .chat-scroll-area::-webkit-scrollbar { width: 6px; }
+    .chat-scroll-area::-webkit-scrollbar-thumb { background: #444; border-radius: 3px; }
+    [data-theme="light"] .chat-scroll-area::-webkit-scrollbar-thumb { background: #ccc; }
+    
+    /* 右栏 */
+    .right-panel {
+      width: 320px;
+      min-width: 320px;
+      background: var(--bg-secondary);
+      border-left: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .right-panel-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      letter-spacing: 0.05em;
+    }
+    .right-panel-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+    }
+    .right-panel-content::-webkit-scrollbar { width: 4px; }
+    .right-panel-content::-webkit-scrollbar-thumb { background: #444; border-radius: 2px; }
+    [data-theme="light"] .right-panel-content::-webkit-scrollbar-thumb { background: #ccc; }
+    
+    .right-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 20px;
+    }
+    .right-placeholder i {
+      font-size: 40px;
+      margin-bottom: 16px;
+      opacity: 0.3;
+    }
+    .right-placeholder p {
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    /* 右栏产出项 */
+    .output-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+      position: relative;
+    }
+    .output-item-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .output-item-label {
+      font-size: 11px;
+      color: var(--accent-blue);
+      font-weight: 600;
+      letter-spacing: 0.05em;
+    }
+    .output-item-time {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .output-item-body {
+      font-size: 13px;
+      line-height: 1.8;
+      color: var(--text-secondary);
+      max-height: 400px;
+      overflow-y: auto;
+    }
+    .output-item-body::-webkit-scrollbar { width: 4px; }
+    .output-item-body::-webkit-scrollbar-thumb { background: #444; border-radius: 2px; }
+    [data-theme="light"] .output-item-body::-webkit-scrollbar-thumb { background: #ccc; }
+    .output-item-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-color);
+    }
+    .output-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-secondary);
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 12px;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+    .output-btn:hover {
+      border-color: var(--accent-blue);
+      color: var(--accent-blue);
+    }
+    .output-item-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      background: rgba(0,212,255,0.1);
+      color: var(--accent-blue);
+      margin-bottom: 8px;
+    }
+    
+    /* ===== 手机端布局 ===== */
+    #mobileLayout {
+      display: none;
+      flex-direction: column;
+      height: 100vh;
+      width: 100vw;
+    }
+    @media (max-width: 767px) {
+      #mobileLayout { display: flex !important; }
+    }
+    
+    .mobile-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(20px);
+    }
+    [data-theme="light"] .mobile-header { background: rgba(255,255,255,0.6); }
+    .mobile-header a, .mobile-header button {
+      color: var(--text-muted);
+      font-size: 14px;
+      text-decoration: none;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+    .mobile-header-title {
+      font-size: 14px;
+      font-weight: 700;
+      background: var(--accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    
+    .mobile-panel-container {
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+    }
+    .mobile-panel {
+      display: none;
+      height: 100%;
+      overflow-y: auto;
+    }
+    .mobile-panel.active { display: flex; flex-direction: column; }
+    
+    /* 手机端智能体列表 */
+    .mobile-agent-list {
+      padding: 12px;
+    }
+    .mobile-agent-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      margin-bottom: 8px;
+    }
+    .mobile-agent-item:hover, .mobile-agent-item.active {
+      border-color: var(--accent-blue);
+      box-shadow: var(--shadow-glow);
+    }
+    .mobile-agent-item .agent-num {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--accent-gradient);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    /* 手机端智能体介绍弹层 */
+    .mobile-agent-tip-btn {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-left: auto;
+      transition: all 0.2s;
+    }
+    .mobile-agent-tip-btn:hover {
+      background: var(--accent-blue);
+      color: white;
+      border-color: var(--accent-blue);
+    }
+    .agent-intro-card {
+      background: var(--bg-card);
+      border:1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 24px;
+      max-width: 320px;
+      width: 85vw;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.3);
+    }
+    .agent-intro-card h3 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text-primary);
+    }
+    .agent-intro-card p {
+      font-size: 13px;
+      line-height: 1.7;
+      color: var(--text-secondary);
+    }
+    .agent-intro-card .close-btn {
+      margin-top: 16px;
+      width: 100%;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .mobile-agent-item-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .mobile-agent-item-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .mobile-agent-item-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    
+    /* 手机端对话面板 */
+    .mobile-chat-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+    }
+    /* 手机端产出面板 */
+    .mobile-output-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+    }
+    
+    /* 手机端底部Tab */
+    .mobile-tab-bar {
+      display: flex;
+      border-top: 1px solid var(--border-color);
+      background: var(--bg-secondary);
+    }
+    .mobile-tab-btn {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 0;
+      cursor: pointer;
+      color: var(--text-muted);
+      font-size: 10px;
+      gap: 4px;
+      border: none;
+      background: none;
+      transition: color 0.2s;
+      font-family: inherit;
+    }
+    .mobile-tab-btn i {
+      font-size: 18px;
+    }
+    .mobile-tab-btn.active {
+      color: var(--accent-blue);
+    }
+    
+    /* ===== 原有样式保留 ===== */
     .text-gradient {
       background: var(--accent-gradient);
       -webkit-background-clip: text;
@@ -115,21 +866,36 @@ adjustInputBar();
       line-height: 1.7;
       padding: 4px 0;
     }
-    .msg-user .msg-content {
-      color: var(--accent-blue);
-    }
-    .msg-ai .msg-content {
-      color: var(--text-primary);
-    }
+    .msg-user .msg-content { color: var(--accent-blue); }
+    .msg-ai .msg-content { color: var(--text-primary); }
     
-    .avatar {
-      width: 40px; height: 40px;
-      border-radius: 14px;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 16px;
-      flex-shrink: 0;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    .copy-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      margin-top: 8px; padding: 4px 10px; border-radius: 8px;
+      border: 1px solid var(--border-color); background: var(--bg-card);
+      color: var(--text-muted); cursor: pointer; font-size: 12px; transition: all 0.2s; font-family: inherit;
     }
+    .copy-btn:hover { border-color: var(--accent-blue); color: var(--accent-blue); background: var(--bg-card-hover); }
+    .copy-btn.copied { color: #22c55e; border-color: #22c55e; }
+    
+    .msg-actions { display: inline-flex; align-items: center; gap: 4px; margin-top: 8px; }
+    .msg-action-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 30px; height: 30px; border-radius: 8px;
+      border: 1px solid var(--border-color); background: var(--bg-card);
+      color: var(--text-muted); cursor: pointer; font-size: 13px; transition: all 0.2s; font-family: inherit;
+    }
+    .msg-action-btn:hover { border-color: var(--accent-blue); color: var(--accent-blue); background: var(--bg-card-hover); }
+    .msg-action-btn.feedback-active { border-color: var(--accent-blue); color: var(--accent-blue); background: rgba(0,212,255,0.1); }
+    .copy-btn-inline {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 30px; height: 30px; border-radius: 8px;
+      border: 1px solid var(--border-color); background: var(--bg-card);
+      color: var(--text-muted); cursor: pointer; font-size: 13px; transition: all 0.2s; font-family: inherit;
+    }
+    .copy-btn-inline:hover { border-color: var(--accent-blue); color: var(--accent-blue); background: var(--bg-card-hover); }
+    
+    .avatar { width: 40px; height: 40px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
     .avatar-user { background: var(--accent-gradient); color: white; }
     .avatar-ai { background: var(--bg-card); border: 1px solid var(--border-color); }
     .avatar-img { width: 100%; height: 100%; object-fit: cover; border-radius: 14px; }
@@ -139,166 +905,278 @@ adjustInputBar();
     
     .file-pill {
       display: inline-flex; align-items: center; gap: 8px;
-      background: rgba(0, 212, 255, 0.08);
-      border: 1px solid rgba(0, 212, 255, 0.25);
-      border-radius: 12px; padding: 8px 14px;
-      font-size: 13px; max-width: 220px;
+      background: rgba(0, 212, 255, 0.08); border: 1px solid rgba(0, 212, 255, 0.25);
+      border-radius: 12px; padding: 8px 14px; font-size: 13px; max-width: 220px;
       overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
       box-shadow: 0 2px 8px rgba(0, 212, 255, 0.1);
     }
-    [data-theme="light"] .file-pill {
-      background: rgba(37, 99, 235, 0.1);
-      border-color: rgba(37, 99, 235, 0.3);
-      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.1);
-    }
+    [data-theme="light"] .file-pill { background: rgba(37, 99, 235, 0.1); border-color: rgba(37, 99, 235, 0.3); box-shadow: 0 2px 8px rgba(37, 99, 235, 0.1); }
     
     .btn-gradient {
-      background: var(--accent-gradient);
-      color: white;
-      border: none;
-      border-radius: 16px;
-      padding: 14px 24px;
-      font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: opacity 0.3s, transform 0.2s;
+      background: var(--accent-gradient); color: white; border: none;
+      border-radius: 16px; padding: 14px 24px; font-size: 15px; font-weight: 600;
+      cursor: pointer; transition: opacity 0.3s, transform 0.2s;
       box-shadow: 0 4px 16px rgba(0, 212, 255, 0.2);
     }
     .btn-gradient:hover { opacity: 0.9; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(0, 212, 255, 0.3); }
     .btn-gradient:disabled { opacity: 0.5; cursor: not-allowed; }
     
     .input-main {
-      flex: 1;
-      background: var(--bg-card);
-      border: 2px solid var(--border-color);
-      border-radius: 16px;
-      padding: 14px 20px;
-      font-size: 15px;
-      color: var(--text-primary);
-      outline: none;
-      font-family: 'Noto Sans SC', sans-serif;
+      flex: 1; background: var(--bg-card); border: 2px solid var(--border-color);
+      border-radius: 16px; padding: 14px 20px; font-size: 15px;
+      color: var(--text-primary); outline: none; font-family: 'Noto Sans SC', sans-serif;
       transition: border-color 0.3s, box-shadow 0.3s;
     }
     .input-main:focus { border-color: var(--accent-purple); box-shadow: 0 0 16px rgba(123, 97, 255, 0.15); }
-        /* 引导脉冲动画 */
+    textarea.input-main { font-family: inherit; line-height: 1.5; padding-top: 12px; }
+    .input-main::placeholder { color: var(--text-muted); }
+    
     @keyframes suggestPulse {
       0%, 100% { border-color: var(--accent-blue); }
       50% { border-color: var(--accent-purple); box-shadow: 0 0 20px rgba(123, 97, 255, 0.3); }
     }
-    .suggest-pulse {
-      animation: suggestPulse 1.5s ease-in-out 2;
-    }
-    textarea.input-main { font-family: inherit; line-height: 1.5; padding-top: 12px; }
-    .input-main::placeholder { color: var(--text-muted); }
+    .suggest-pulse { animation: suggestPulse 1.5s ease-in-out 2; }
+    
+    @keyframes msgSlideIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    .msg-enter { animation: msgSlideIn 0.3s ease-out; }
     
     .upload-progress {
-      position: absolute; bottom:0; left: 0;
-      height: 2px;
-      background: var(--accent-gradient);
-      transition: width 0.3s ease; border-radius: 1px;
-    }
-  
-    /* 消息入场动画 */
-    @keyframes msgSlideIn {
-      from { opacity: 0; transform: translateY(12px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .msg-enter { animation: msgSlideIn 0.3s ease-out; }
-    /* 上传进度条优化 */
-    .upload-progress {
-      position: absolute; bottom: -4px; left: 0;
-      height: 3px;
-      background: var(--accent-gradient);
-      transition: width 0.3s ease; border-radius: 2px;
+      position: absolute; bottom: -4px; left: 0; height: 3px;
+      background: var(--accent-gradient); transition: width 0.3s ease; border-radius: 2px;
       box-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
     }
-  
-</style>
-</head>
-<body class="antialiased selection:bg-blue-500 selection:text-white" style="display:flex; flex-direction:column; height:100vh; overflow:hidden;">
+    
+    /* 输入栏包装(桌面+手机共享) */
+    .input-bar-wrapper {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border-color);
+      background: var(--bg-primary);
+    }
+    .input-bar-inner {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+      position: relative;
+    }
+    
+    /* 文件预览(桌面+手机共享) */
+    .file-preview-area {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 16px;
+    }
+    .file-preview-area.hidden { display: none; }
 
-  <!-- Header -->
-  <nav class="fixed top-0 w-full z-50 glass-nav transition-all duration-300" style="border-bottom: 1px solid var(--border-color);">
-    <div class="max-w-7xl mx-auto px-6 h-20 flex justify-between items-center">
-      <div class="flex items-center gap-3">
-        <a href="/admin.html" class="flex-shrink-0 w-10 h-10 rounded-xl flex items-center justify-center">
-          <svg width="36" height="36" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="navGradC" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" style="stop-color:#00D4FF"/>
-                <stop offset="100%" style="stop-color:#7B61FF"/>
-              </linearGradient>
-            </defs>
-            <ellipse cx="50" cy="50" rx="42" ry="16" stroke="url(#navGradC)" stroke-width="2" fill="none" transform="rotate(-25 50 50)" opacity="0.8"/>
-            <ellipse cx="50" cy="50" rx="42" ry="16" stroke="url(#navGradC)" stroke-width="2" fill="none" transform="rotate(25 50 50)" opacity="0.8"/>
-            <circle cx="50" cy="50" r="16" fill="url(#navGradC)" opacity="0.9"/>
-            <circle cx="50" cy="50" r="8" fill="white" opacity="0.3"/>
-            <circle cx="42" cy="42" r="3" fill="#00D4FF"/>
-            <circle cx="58" cy="42" r="3" fill="#7B61FF"/>
-            <circle cx="50" cy="58" r="3" fill="#00D4FF"/>
-          </svg>
-        </a>
-        <div class="leading-none hidden sm:block">
-          <h1 class="font-bold text-sm lg:text-lg tracking-wide text-gradient" id="agentTitle">对话中</h1>
-          <span class="text-[10px] uppercase tracking-widest" style="color: var(--text-muted)" id="agentDesc"></span>
+    /* 通用隐藏工具类 */
+    .hidden { display: none !important; }
+
+    /* Markdown表格样式 */
+    .md-table-wrap {
+      overflow-x: auto;
+      margin: 8px 0;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: rgba(255,255,255,0.02);
+    }
+    .md-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .md-table th {
+      background: rgba(0,212,255,0.06);
+      color: var(--accent-blue);
+      font-weight: 600;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border-color);
+      white-space: nowrap;
+    }
+    [data-theme="light"] .md-table th {
+      background: rgba(37,99,235,0.06);
+    }
+    .md-table td {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border-color);
+      color: var(--text-primary);
+    }
+    .md-table tr:last-child td {
+      border-bottom: none;
+    }
+    .md-table tr:hover td {
+      background: rgba(255,255,255,0.02);
+    }
+    [data-theme="light"] .md-table tr:hover td {
+      background: rgba(0,0,0,0.02);
+    }
+  </style>
+</head>
+<body>
+  <!-- ===== 桌面端：三栏布局 ===== -->
+  <div id="desktopLayout" class="desktop-layout">
+    
+    <!-- 左栏：智能体导航 -->
+    <aside class="left-panel">
+      <div class="left-panel-header">
+        <h2>创作工作台</h2>
+        <button class="theme-toggle" onclick="toggleTheme()" title="切换主题" style="width:36px;height:20px;border-radius:10px;background:var(--bg-card);border:1px solid var(--border-color);position:relative;cursor:pointer;flex-shrink:0;">
+          <div class="theme-toggle-knob" style="width:16px;height:16px;border-radius:50%;background:var(--accent-gradient);position:absolute;top:1px;left:1px;transition:transform 0.3s;display:flex;align-items:center;justify-content:center;font-size:8px;color:white;">
+            <i class="fa-solid fa-moon icon-moon" style="font-size:8px;"></i>
+            <i class="fa-solid fa-sun icon-sun" style="font-size:8px;"></i>
+          </div>
+        </button>
+      </div>
+      <div class="agent-list" id="agentList">
+        <!-- 由 JS 动态渲染 -->
+      </div>
+    </aside>
+
+    <!-- 中栏：对话区 -->
+    <main class="center-panel">
+      <!-- 紧凑顶部栏 -->
+      <div class="center-nav">
+        <div class="center-nav-left">
+          <img src="/logo_36.png" alt="logo" width="28" height="28" style="border-radius:8px;flex-shrink:0;">
+          <div style="min-width:0;">
+            <h1 id="agentTitle">对话中</h1>
+            <div id="agentDesc" class="agent-desc"></div>
+          </div>
+        </div>
+        <div class="center-nav-actions">
+          <button onclick="clearHistory()" title="清空历史" style="background:none;border:none;cursor:pointer;padding:4px 6px;font-size:16px;line-height:1;">🗑️</button>
+          <a id="backBtn" href="/admin.html" title="返回" style="display:none;inline-flex;align-items:center;padding:4px 6px;text-decoration:none;font-size:18px;line-height:1;">⬅️</a>
+          <!-- 用户中心 -->
+          <button id="userCenterBtn" onclick="toggleUserCenter()" title="用户中心" style="background:none;border:none;cursor:pointer;padding:4px 6px;font-size:18px;line-height:1;display:flex;align-items:center;">👤</button>
+          <button onclick="doLogout()" title="退出登录" style="background:none;border:none;cursor:pointer;padding:4px 6px;font-size:16px;line-height:1;">🚪</button>
         </div>
       </div>
 
-      <div class="flex items-center gap-4">
-        <!-- 清空历史 -->
-        <button onclick="clearHistory()" class="flex-shrink-0 w-10 h-10 rounded-2xl flex items-center justify-center hover:bg-white/5 transition-all duration-300" style="color: var(--text-muted);" title="清空对话历史">
-          <i class="fa-regular fa-trash-can text-sm"></i>
-        </button>
-
-        <button onclick="toggleTheme()" class="theme-toggle" title="切换主题">
-          <div class="theme-toggle-knob">
-            <i class="fa-solid fa-sun icon-sun text-[8px]"></i>
-            <i class="fa-solid fa-moon icon-moon text-[8px]"></i>
-          </div>
-        </button>
-
-        <a href="/admin.html" class="hidden md:flex items-center gap-2 px-6 py-3 rounded-2xl hover:bg-white/5 transition-all duration-300" style="font-size: 14px; color: var(--text-secondary); border: 1px solid transparent;">
-          <i class="fa-solid fa-arrow-left" style="color: var(--accent-blue);"></i>
-          <span>返回选择</span>
-        </a>
+      <!-- 智能体步骤进度 -->
+      <div class="step-progress-bar" id="stepProgressBar">
+        <div class="step-progress-inner" id="stepProgressInner">
+          <!-- 由 JS 动态渲染步骤 -->
+        </div>
       </div>
+
+      <!-- 聊天消息区 -->
+      <div class="chat-scroll-area" id="chatBox">
+        <!-- 消息由 JS 渲染 -->
+      </div>
+
+      <!-- 文件预览区 -->
+      <div class="file-preview-area hidden" id="filePreviewArea"></div>
+
+      <!-- 输入栏 -->
+      <div class="input-bar-wrapper">
+        <form id="chatForm" class="input-bar-inner">
+          <input type="file" id="fileInput" multiple style="display:none;" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.jpg,.jpeg,.png,.gif,.webp,.md"/>
+          <button type="button" onclick="document.getElementById('fileInput').click()" style="flex-shrink:0;width:40px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:var(--bg-card);border:2px solid var(--border-color);cursor:pointer;transition:all 0.3s;color:var(--text-muted);" title="上传文件">
+            <svg class="w-4 h-4" style="color:var(--text-muted);" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:16px;height:16px;">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/>
+            </svg>
+          </button>
+          <textarea id="msgInput" placeholder="输入消息，或上传文件让AI分析..." class="input-main" rows="1" style="resize:none;overflow-y:auto;min-height:48px;max-height:120px;font-size:14px;"></textarea>
+          <button type="submit" id="sendBtn" class="btn-gradient" style="flex-shrink:0;padding:0 20px;height:48px;border-radius:14px;font-size:14px;">发送</button>
+          <div id="uploadProgress" class="upload-progress" style="width:0%;position:absolute;bottom:-4px;left:0;"></div>
+        </form>
+      </div>
+    </main>
+
+    <!-- 右栏：产出面板 -->
+    <aside class="right-panel">
+      <div class="right-panel-header">产出面板</div>
+      <div class="right-panel-content" id="rightPanelContent">
+        <div class="right-placeholder" id="rightPlaceholder">
+          <i class="fa-regular fa-file-lines"></i>
+          <p>开始对话后<br>AI 产出将显示在这里</p>
+        </div>
+      </div>
+    </aside>
+
+  </div><!-- end desktopLayout -->
+
+
+  <!-- ===== 手机端：Tab切换布局 ===== -->
+  <div id="mobileLayout" class="mobile-layout">
+
+    <!-- 手机端顶部栏 -->
+    <div class="mobile-header">
+      <a href="/admin.html"><i class="fa-solid fa-arrow-left"></i></a>
+      <span class="mobile-header-title" id="mobileHeaderTitle">创作工作台</span>
+      <button onclick="toggleTheme()" style="background:none;border:none;color:var(--text-muted);font-size:16px;cursor:pointer;">
+        <i class="fa-solid fa-circle-half-stroke"></i>
+      </button>
     </div>
-  </nav>
 
-  <!-- Chat Container -->
-  <main class="max-w-5xl mx-auto px-4 lg:px-6" style="margin-top: 80px; margin-bottom: 100px; flex:1; overflow-y:auto; display:flex; flex-direction:column;">
-    <!-- Chat Box -->
-    <div id="chatBox" class="space-y-6 lg:space-y-8 flex-1 overflow-y-auto" style="padding: 20px 20px; display:flex; flex-direction:column;"></div>
+    <!-- 手机端面板容器 -->
+    <div class="mobile-panel-container">
 
-    <!-- File Preview Area -->
-    <div id="filePreviewArea" class="flex flex-wrap gap-2 mb-3 hidden"></div>
+      <!-- 手机端：智能体列表面板 -->
+      <div class="mobile-panel active" id="mobileAgentPanel">
+        <div class="mobile-agent-list" id="mobileAgentList">
+          <!-- 由 JS 动态渲染 -->
+        </div>
+      </div>
 
-    <!-- Usage Bar -->
-    <div style="position:fixed; bottom:0; left:0; right:0; background:var(--bg-primary); border-top:1px solid var(--border-color); padding:12px 16px; backdrop-filter:blur(20px); z-index:40;">
-    <form id="chatForm" class="max-w-5xl mx-auto flex gap-2 lg:gap-3">
-      <input type="file" id="fileInput" multiple class="hidden" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.jpg,.jpeg,.png,.gif,.webp,.md"/>
-      
-      <button type="button" onclick="document.getElementById('fileInput').click()" class="flex-shrink-0 w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-300 hover:scale-105" style="background: var(--bg-card); border: 2px solid var(--border-color);" title="上传文件">
-        <svg class="w-4 h-4" style="color: var(--text-muted);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/>
-        </svg>
+      <!-- 手机端：对话面板 -->
+      <div class="mobile-panel" id="mobileChatPanel">
+        <div class="mobile-chat-area" id="mobileChatBox">
+          <!-- 消息由 JS 渲染 -->
+        </div>
+        <div class="file-preview-area hidden" id="mobileFilePreviewArea"></div>
+        <div class="input-bar-wrapper">
+          <form id="mobileChatForm" class="input-bar-inner">
+            <input type="file" id="mobileFileInput" multiple style="display:none;" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.jpg,.jpeg,.png,.gif,.webp,.md"/>
+            <button type="button" onclick="document.getElementById('mobileFileInput').click()" style="flex-shrink:0;width:40px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:var(--bg-card);border:2px solid var(--border-color);cursor:pointer;color:var(--text-muted);">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:16px;height:16px;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg>
+            </button>
+            <textarea id="mobileMsgInput" placeholder="输入消息..." class="input-main" rows="1" style="resize:none;overflow-y:auto;min-height:48px;max-height:120px;font-size:14px;"></textarea>
+            <button type="submit" id="mobileSendBtn" class="btn-gradient" style="flex-shrink:0;padding:0 16px;height:48px;border-radius:14px;font-size:14px;">发送</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- 手机端：产出面板 -->
+      <div class="mobile-panel" id="mobileOutputPanel">
+        <div class="mobile-output-area" id="mobileOutputContent">
+          <div class="right-placeholder">
+            <i class="fa-regular fa-file-lines"></i>
+            <p>开始对话后<br>AI 产出将显示在这里</p>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end mobile-panel-container -->
+
+    <!-- 手机端底部Tab -->
+    <div class="mobile-tab-bar">
+      <button class="mobile-tab-btn active" data-tab="agent" onclick="switchMobileTab('agent')">
+        <i class="fa-solid fa-robot"></i>
+        <span>智能体</span>
       </button>
-
-      <textarea id="msgInput" placeholder="输入消息，或上传文件让AI分析..." class="input-main" rows="1" style="resize:none; overflow-y:auto; min-height:48px; max-height:120px; font-size: 14px;"></textarea>
-
-      <button type="submit" id="sendBtn" class="btn-gradient flex-shrink-0 px-4 py-2.5 text-sm">
-        发送
+      <button class="mobile-tab-btn" data-tab="chat" onclick="switchMobileTab('chat')">
+        <i class="fa-solid fa-comments"></i>
+        <span>对话</span>
       </button>
+      <button class="mobile-tab-btn" data-tab="output" onclick="switchMobileTab('output')">
+        <i class="fa-solid fa-file-lines"></i>
+        <span>产出</span>
+      </button>
+    </div>
 
-      <div id="uploadProgress" class="upload-progress" style="width:0%"></div>
-    </form>
-  </main>
+  </div><!-- end mobileLayout -->
+
 
   <script>
+    // ============================================================
+    // 全局状态
+    // ============================================================
     let token = localStorage.getItem('token') || ''
     let currentAgentId = null
     let currentAgentName = ''
     let currentAgentIcon = ''
+    let currentBotId = ''  // Coze bot_id，用于历史消息存取
     let conversationId = null
     let isStreaming = false
     let isUploading = false
@@ -312,100 +1190,544 @@ adjustInputBar();
     if (!token) { location.href = '/login.html' }
     if (!currentAgentId) { location.href = '/admin.html' }
 
-    // 如果有引导提示，设置到输入框
-    if (initPrompt) {
-      setTimeout(function() {
-        const input = document.getElementById('msgInput');
-        input.placeholder = decodeURIComponent(initPrompt) + '...';
-        input.classList.add('suggest-pulse');
-        // 3秒后移除高亮
-        setTimeout(function() { input.classList.remove('suggest-pulse'); }, 3000);
-      }, 300);
-    }
+    // 解码JWT判断是否为管理员，控制返回按钮显示
+    try {
+      const payload = JSON.parse(atob(token.split('.')[1]))
+      if (payload.role === 'admin') {
+        document.getElementById('backBtn').style.display = 'inline-flex'
+      }
+    } catch(e) {}
 
-    // Theme
+    // 智能体元数据（从API加载后填充）
+    let agentsData = []
+    // 工作流进度（记录哪些智能体已完成对话）
+    let workflowProgress = {}
+
+    // 当前激活的移动端Tab
+    let activeMobileTab = 'agent'
+
+    // ============================================================
+    // 主题切换
+    // ============================================================
     function toggleTheme() {
       const html = document.documentElement
       const isDark = html.getAttribute('data-theme') === 'dark'
       html.setAttribute('data-theme', isDark ? 'light' : 'dark')
       localStorage.setItem('theme', isDark ? 'light' : 'dark')
+      // 同步更新小开关的旋钮位置
+      const knobs = document.querySelectorAll('.theme-toggle-knob')
+      // CSS 通过 [data-theme=light] 控制 transform，无需手动设置
     }
     if (localStorage.getItem('theme') === 'light') {
       document.documentElement.setAttribute('data-theme', 'light')
     }
 
-    // Scroll
-    function scrollToBottom() {
-      const box = document.getElementById('chatBox')
-      requestAnimationFrame(function() { box.scrollTop = box.scrollHeight })
+    // ============================================================
+    // 响应式布局
+    // ============================================================
+    function handleResponsive() {
+      const isMobile = window.innerWidth < 768
+      const desktopLayout = document.getElementById('desktopLayout')
+      const mobileLayout = document.getElementById('mobileLayout')
+      if (isMobile) {
+        desktopLayout.style.display = 'none'
+        mobileLayout.style.display = 'flex'
+        // 切换到手机端时，激活当前Tab
+        switchMobileTab(activeMobileTab)
+      } else {
+        desktopLayout.style.display = 'flex'
+        mobileLayout.style.display = 'none'
+      }
+    }
+    window.addEventListener('resize', handleResponsive)
+
+    // ============================================================
+    // 手机端Tab切换
+    // ============================================================
+    function switchMobileTab(tab) {
+      activeMobileTab = tab
+      // 更新按钮状态
+      document.querySelectorAll('.mobile-tab-btn').forEach(function(btn) {
+        btn.classList.toggle('active', btn.getAttribute('data-tab') === tab)
+      })
+      // 切换面板
+      document.getElementById('mobileAgentPanel').classList.remove('active')
+      document.getElementById('mobileChatPanel').classList.remove('active')
+      document.getElementById('mobileOutputPanel').classList.remove('active')
+      document.getElementById('mobile' + tab.charAt(0).toUpperCase() + tab.slice(1) + 'Panel').classList.add('active')
+      // 更新顶部标题
+      var titleMap = { 'agent': '创作工作台', 'chat': currentAgentName || '对话', 'output': '产出面板' }
+      var titleEl = document.getElementById('mobileHeaderTitle')
+      if (titleEl) titleEl.textContent = titleMap[tab] || '创作工作台'
     }
 
-    // Markdown
+    // ============================================================
+    // 加载智能体列表（左栏 + 手机端）
+    // ============================================================
+    async function loadAgentList() {
+      try {
+        const res = await fetch('/api/agents', { headers: { 'Authorization': 'Bearer ' + token } })
+        const data = await res.json()
+        // 后端已按 visible_series 过滤，前端直接使用
+        agentsData = (data.agents || []).sort(function(a,b) { return parseInt(a.id) - parseInt(b.id) })
+
+        renderAgentListDesktop()
+        renderAgentListMobile()
+        updateAgentActiveState()
+      } catch (e) { console.error('加载智能体列表失败:', e) }
+    }
+
+    // 去掉智能体名称中的数字前缀（如"4、"），因为编号/图标已单独显示
+    function cleanAgentName(name) {
+      if (!name) return ''
+      return name.replace(/^\d+[、,\.．\.]\s*/, '')
+    }
+
+    function renderAgentListDesktop() {
+      const list = document.getElementById('agentList')
+      if (!list) return
+      list.innerHTML = agentsData.map(function(agent) {
+        var id = String(agent.id)
+        var isDone = workflowProgress[id]
+        var tipText = welcomeMessages[id] || agent.description || '智能体'
+        return '<div class="agent-item" id="agentItem_' + id + '" onclick="selectAgent(\'' + id + '\')" onmouseenter="showAgentTooltip(this,\'' + tipText.replace(/'/g,"\\'").replace(/"/g,'&quot;') + '\')" onmouseleave="hideAgentTooltip()">' +
+          '<div class="agent-num">' + id + '</div>' +
+          '<div class="agent-item-info">' +
+            '<div class="agent-item-name">' + cleanAgentName(agent.name) + '</div>' +
+            '<div class="agent-item-desc">' + (agent.description || '') + '</div>' +
+          '</div>' +
+          (isDone ? '<i class="fa-solid fa-circle-check agent-done-icon"></i>' : '') +
+        '</div>'
+      }).join('')
+    }
+
+    function renderAgentListMobile() {
+      const list = document.getElementById('mobileAgentList')
+      if (!list) return
+      list.innerHTML = agentsData.map(function(agent) {
+        var id = String(agent.id)
+        var tipText = welcomeMessages[id] || agent.description || '智能体'
+        return '<div class="mobile-agent-item" id="mobileAgentItem_' + id + '" onclick="selectAgent(\'' + id + '\')">' +
+          '<div class="agent-num">' + id + '</div>' +
+          '<div class="mobile-agent-item-info">' +
+            '<div class="mobile-agent-item-name">' + cleanAgentName(agent.name) + '</div>' +
+            '<div class="mobile-agent-item-desc">' + (agent.description || '') + '</div>' +
+          '</div>' +
+          '<button class="mobile-agent-tip-btn" onclick="event.stopPropagation();showAgentIntro(\'' + id + '\',\'' + tipText.replace(/'/g,'\\\'') + '\')">?</button>' +
+        '</div>'
+      }).join('')
+    }
+
+    function updateAgentActiveState() {
+      agentsData.forEach(function(agent) {
+        var id = String(agent.id)
+        var isActive = (id === String(currentAgentId))
+        var desktopItem = document.getElementById('agentItem_' + id)
+        var mobileItem = document.getElementById('mobileAgentItem_' + id)
+        if (desktopItem) desktopItem.classList.toggle('active', isActive)
+        if (mobileItem) mobileItem.classList.toggle('active', isActive)
+      })
+    }
+
+    // ============================================================
+    // 选择智能体（桌面+手机共用）
+    // ============================================================
+    function selectAgent(agentId) {
+      if (agentId === String(currentAgentId)) return
+      // 导航到新的智能体（保留当前对话或重新开始）
+      window.location.href = '/chat.html?agent=' + agentId
+    }
+
+    // ============================================================
+    // 加载当前智能体信息（使用 loadAgentList 获取的数据）
+    // ============================================================
+    function loadAgentInfoFromData() {
+      var agent = agentsData.find(function(a) { return String(a.id) === String(currentAgentId) })
+      if (agent) {
+        currentAgentName = agent.name
+        // 优先使用数据库 icon 字段（可能是图片路径或 emoji）
+        currentAgentIcon = agent.icon || '/icon' + currentAgentId + '.png'
+        currentBotId = agent.bot_id || agent.id  // 用 Coze bot_id 或 fallback 到数字 ID
+        var titleEl = document.getElementById('agentTitle')
+        var descEl = document.getElementById('agentDesc')
+        if (titleEl) titleEl.textContent = agent.name
+        if (descEl) descEl.textContent = agent.description || '对话中'
+      }
+      // 渲染步骤进度条
+      renderStepProgress()
+    }
+
+    // ============================================================
+    // Scroll
+    // ============================================================
+    function scrollToBottom() {
+      var box = document.getElementById('chatBox')
+      if (box) requestAnimationFrame(function() { box.scrollTop = box.scrollHeight })
+      var mobileBox = document.getElementById('mobileChatBox')
+      if (mobileBox) requestAnimationFrame(function() { mobileBox.scrollTop = mobileBox.scrollHeight })
+    }
+
+    // ============================================================
+    // Markdown渲染（保留原有逻辑 + 表格支持）
+    // ============================================================
     function renderMarkdown(text) {
       if (!text) return ''
+
+      // 1. 先提取并转换 Markdown 表格为 HTML 表格
+      //    用占位符替换，避免后续 replace 破坏表格 HTML
+      var tablePlaceholders = []
+      var tableRegex = /((?:^|\n)(\|.+\|)\n(\|[\s:|-]+\|)\n(?:(?:\|.+\|)\n?)*)/gm
+      text = text.replace(tableRegex, function(match) {
+        var html = markdownTableToHtml(match)
+        var placeholder = '%%TABLE_' + tablePlaceholders.length + '%%'
+        tablePlaceholders.push(html)
+        return placeholder
+      })
+
+      // 2. 如果没有匹配到表格，尝试更宽松的匹配（表格可能在正文中间）
+      if (tablePlaceholders.length === 0) {
+        // 按行处理，找出连续的表格行
+        var lines = text.split('\n')
+        var inTable = false
+        var tableLines = []
+        var resultLines = []
+        for (var i = 0; i < lines.length; i++) {
+          var line = lines[i].trim()
+          if (!inTable && line.startsWith('|') && line.endsWith('|') && line.length > 2) {
+            inTable = true
+            tableLines = [lines[i]]
+          } else if (inTable && line.startsWith('|') && line.endsWith('|') && line.length > 2) {
+            tableLines.push(lines[i])
+          } else if (inTable && /^[\|\s\-:]+$/.test(line) && line.includes('|')) {
+            // 分隔行
+            tableLines.push(lines[i])
+          } else {
+            if (inTable && tableLines.length >= 2) {
+              var html = markdownTableToHtml(tableLines.join('\n'))
+              var placeholder = '%%TABLE_' + tablePlaceholders.length + '%%'
+              tablePlaceholders.push(html)
+              resultLines.push(placeholder)
+              tableLines = []
+              inTable = false
+            }
+            resultLines.push(lines[i])
+          }
+        }
+        if (inTable && tableLines.length >= 2) {
+          var html = markdownTableToHtml(tableLines.join('\n'))
+          var placeholder = '%%TABLE_' + tablePlaceholders.length + '%%'
+          tablePlaceholders.push(html)
+          resultLines.push(placeholder)
+        }
+        text = resultLines.join('\n')
+      }
+
+      // 3. HTML 转义（跳过表格占位符）
+      text = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+
+      // 4. 恢复表格 HTML（不受转义影响，因为占位符是纯文本）
+      for (var i = 0; i < tablePlaceholders.length; i++) {
+        text = text.replace('%%TABLE_' + i + '%%', tablePlaceholders[i])
+      }
+
+      // 5. 粗体、斜体
+      text = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+      text = text.replace(/\*(.*?)\*/g, '<em>$1</em>')
+
+      // 6. 换行：只对非表格占位符区域加 <br/>
+      //    表格 HTML 已由 markdownTableToHtml 生成，不需要再加 <br/>
+      text = text.replace(/\n/g, '<br/>')
+
       return text
-        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-        .replace(/\*(.*?)\*/g, '<em>$1</em>')
-        .replace(/\n/g, '<br/>')
     }
 
+    // Markdown 表格转 HTML 表格
+    function markdownTableToHtml(md) {
+      var lines = md.trim().split('\n').filter(function(l) { return l.trim() })
+      if (lines.length < 2) return md
+
+      // 检查第二行是否是分隔行
+      var sepLine = lines[1].trim()
+      if (!/^[\|\s\-:]+$/.test(sepLine)) return md
+
+      var headers = parseTableRow(lines[0])
+      var aligns = parseTableAlign(lines[1])
+
+      var html = '<div class="md-table-wrap"><table class="md-table">'
+      html += '<thead><tr>'
+      for (var i = 0; i < headers.length; i++) {
+        var align = aligns[i] ? ' style="text-align:' + aligns[i] + '"' : ''
+        html += '<th' + align + '>' + headers[i] + '</th>'
+      }
+      html += '</tr></thead><tbody>'
+      for (var r = 2; r < lines.length; r++) {
+        var cells = parseTableRow(lines[r])
+        html += '<tr>'
+        for (var c = 0; c < headers.length; c++) {
+          var align = aligns[c] ? ' style="text-align:' + aligns[c] + '"' : ''
+          var cell = c < cells.length ? cells[c] : ''
+          html += '<td' + align + '>' + cell + '</td>'
+        }
+        html += '</tr>'
+      }
+      html += '</tbody></table></div>'
+      return html
+    }
+
+    // 解析表格行：| 单元格1 | 单元格2 | → ['单元格1','单元格2']
+    function parseTableRow(line) {
+      var cells = line.trim()
+      if (cells.startsWith('|')) cells = cells.substring(1)
+      if (cells.endsWith('|')) cells = cells.substring(0, cells.length - 1)
+      return cells.split('|').map(function(c) { return c.trim() })
+    }
+
+    // 解析对齐方式：|:---|:---:|---:| → ['left','center','right']
+    function parseTableAlign(line) {
+      var cells = line.trim()
+      if (cells.startsWith('|')) cells = cells.substring(1)
+      if (cells.endsWith('|')) cells = cells.substring(0, cells.length - 1)
+      return cells.split('|').map(function(c) {
+        c = c.trim()
+        if (c.startsWith(':') && c.endsWith(':')) return 'center'
+        if (c.endsWith(':')) return 'right'
+        return 'left'
+      })
+    }
+
+    // ============================================================
+    // 文件大小格式化
+    // ============================================================
     function formatSize(bytes) {
       if (bytes < 1024) return bytes + 'B'
       if (bytes < 1048576) return (bytes / 1024).toFixed(1) + 'KB'
       return (bytes / 1048576).toFixed(1) + 'MB'
     }
-
     function fileIcon(name) {
-      const ext = name.split('.').pop().toLowerCase()
-      const map = { pdf: '📕', doc: '📘', docx: '📘', xls: '📗', xlsx: '📗', ppt: '📙', pptx: '📙', txt: '📄', csv: '📊', jpg: '🖼️', jpeg: '🖼️', png: '🖼️', gif: '🖼️', webp: '🖼️', md: '📝' }
+      var ext = name.split('.').pop().toLowerCase()
+      var map = { pdf:'📕', doc:'📘', docx:'📘', xls:'📗', xlsx:'📗', ppt:'📙', pptx:'📙', txt:'📄', csv:'📊', jpg:'🖼️', jpeg:'🖼️', png:'🖼️', gif:'🖼️', webp:'🖼️', md:'📝' }
       return map[ext] || '📎'
     }
 
-    // Load agent info
-    async function loadAgentInfo() {
+    // ============================================================
+    // 复制消息内容
+    // ============================================================
+    function copyMsgContent(btn) {
+      var msgActions = btn.closest('.msg-actions')
+      var msgContent = msgActions ? msgActions.parentElement : btn.parentElement
+      var inner = msgContent.querySelector('.msg-content-inner')
+      if (!inner) return
+      var text = inner.innerText || inner.textContent || ''
+      if (!text) return
+      var ta = document.createElement('textarea')
+      ta.value = text
+      ta.style.position = 'fixed'
+      ta.style.left = '-9999px'
+      ta.style.top = '-9999px'
+      ta.style.opacity = '0'
+      ta.style.width = '1px'
+      ta.style.height = '1px'
+      document.body.appendChild(ta)
+      ta.select()
+      ta.setSelectionRange(0, 999999)
       try {
-        const res = await fetch('/api/agents', { headers: { 'Authorization': 'Bearer ' + token } })
-        const data = await res.json()
-        const agent = (data.agents || []).find(a => String(a.id) === String(currentAgentId))
-        if (agent) {
-          currentAgentName = agent.name
-          currentAgentIcon = '/icon' + currentAgentId + '.png'
-          document.getElementById('agentTitle').textContent = agent.name
-          document.getElementById('agentDesc').textContent = agent.description || '对话中'
-        }
-      } catch (e) { console.error(e) }
+        document.execCommand('copy')
+        btn.classList.add('copied')
+        btn.innerHTML = '<i class="fa-solid fa-check"></i> 已复制'
+        setTimeout(function() {
+          btn.classList.remove('copied')
+          btn.innerHTML = '<i class="fa-regular fa-clipboard"></i> 复制'
+        }, 1500)
+      } catch (e) {
+        prompt('复制失败，请手动复制：', text)
+      }
+      document.body.removeChild(ta)
     }
 
-    // Messages
-    function addMessage(content, type, isStreaming, fileInfo) {
-      isStreaming = isStreaming || false
-      const box = document.getElementById('chatBox')
-      const div = document.createElement('div')
-      const isUser = (type === 'user')
+    // ============================================================
+    // 反馈（👍👎）
+    // ============================================================
+    async function feedbackMsg(btn, value) {
+      var msgDiv = btn.closest('[data-msg-id]')
+      if (!msgDiv) return
+      var msgId = msgDiv.getAttribute('data-msg-id')
+      var currentVal = btn.classList.contains('feedback-active') ? 1 : 0
+      var newValue = currentVal ? 0 : value
+      try {
+        var res = await fetch('/api/history/feedback', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+          body: JSON.stringify({ msg_id: msgId, feedback: newValue })
+        })
+        var data = await res.json()
+        if (data.success) {
+          var upBtn = msgDiv.querySelector('.feedback-up')
+          var downBtn = msgDiv.querySelector('.feedback-down')
+          if (upBtn) upBtn.classList.toggle('feedback-active', newValue === 1)
+          if (downBtn) downBtn.classList.toggle('feedback-active', newValue === -1)
+        }
+      } catch (e) { console.error('反馈提交失败:', e) }
+    }
 
-      const nameLabel = isUser ? '八宝（我）' : (currentAgentName || 'AI助手')
-      const nameColor = isUser
+    // ============================================================
+    // 重新生成
+    // ============================================================
+    async function regenerateMsg(btn) {
+      var msgDiv = btn.closest('[data-msg-id]')
+      if (!msgDiv) return
+      var msgId = msgDiv.getAttribute('data-msg-id')
+      var prevAll = Array.from(msgDiv.parentElement.children)
+      var idx = prevAll.indexOf(msgDiv)
+      var userMsg = ''
+      for (var i = idx - 1; i >= 0; i--) {
+        if (prevAll[i].getAttribute('data-msg-type') === 'user') {
+          var inner = prevAll[i].querySelector('.msg-content-inner')
+          userMsg = inner ? (inner.innerText || inner.textContent || '') : ''
+          break
+        }
+      }
+      if (!userMsg) { alert('找不到对应的用户消息，无法重新生成'); return }
+
+      msgDiv.remove()
+      isStreaming = true
+      var sendBtn = document.getElementById('sendBtn')
+      if (sendBtn) sendBtn.disabled = true
+      var mobileSendBtn = document.getElementById('mobileSendBtn')
+      if (mobileSendBtn) mobileSendBtn.disabled = true
+
+      var aiDiv = addMessage('', 'ai', true)
+      try {
+        var body = { message: userMsg, regenerated_from: msgId }
+        var res = await fetch('/api/chat/' + currentAgentId, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+          body: JSON.stringify(body)
+        })
+        if (!res.ok) {
+          var errMsg = '请求失败'
+          try { var d = await res.json(); errMsg = d.error || errMsg } catch(e) {}
+          aiDiv.querySelector('.msg-content-inner').innerHTML = '<span style="color:#ef4444">' + errMsg + '</span>'
+          isStreaming = false
+          if (sendBtn) sendBtn.disabled = false
+          if (mobileSendBtn) mobileSendBtn.disabled = false
+          return
+        }
+        var reader = res.body.getReader()
+        var decoder = new TextDecoder()
+        var buffer = '', fullContent = ''
+        while (true) {
+          var r = await reader.read()
+          if (r.done) break
+          buffer += decoder.decode(r.value, { stream: true })
+          var lines = buffer.split('\n')
+          buffer = lines.pop() || ''
+          for (var l = 0; l < lines.length; l++) {
+            var line = lines[l]
+            if (!line.startsWith('data: ')) continue
+            var jsonStr = line.slice(6).trim()
+            if (!jsonStr || jsonStr === '[DONE]') continue
+            try {
+              var data = JSON.parse(jsonStr)
+              if (data.type === 'start') { conversationId = data.conversation_id }
+              else if (data.type === 'delta') {
+                fullContent += data.content
+                var escaped = fullContent.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br/>')
+                var inner = aiDiv.querySelector('.msg-content-inner')
+                if (inner) inner.innerHTML = escaped + '<span class="typing-cursor"></span>'
+                scrollToBottom()
+              } else if (data.type === 'done') {
+                fullContent = data.full_content || fullContent
+                if (data.msg_id) {
+                  aiDiv.setAttribute('data-msg-id', data.msg_id)
+                  var inner = aiDiv.querySelector('.msg-content-inner')
+                  if (inner) inner.innerHTML = renderMarkdown(fullContent)
+                  var msgContent = aiDiv.querySelector('.msg-content')
+                  if (msgContent && !msgContent.querySelector('.msg-actions')) {
+                    var newAction = document.createElement('div')
+                    newAction.className = 'msg-actions'
+                    newAction.innerHTML =
+                      '<button class="msg-action-btn feedback-up" onclick="feedbackMsg(this, 1)" title="有用">👍</button>' +
+                      '<button class="msg-action-btn feedback-down" onclick="feedbackMsg(this, -1)" title="没用">👎</button>' +
+                      '<button class="msg-action-btn" onclick="regenerateMsg(this)" title="重新生成">🔄</button>' +
+                      '<button class="msg-action-btn" onclick="sendToOutputPanel(this)" title="发送到产出面板">📌</button>' +
+                      '<button class="msg-action-btn copy-btn-inline" onclick="copyMsgContent(this)" title="复制">📋</button>'
+                    msgContent.appendChild(newAction)
+                  }
+                }
+                // 更新步骤进度推进
+                advanceStep()
+              } else if (data.type === 'error') {
+                var inner = aiDiv.querySelector('.msg-content-inner')
+                if (inner) inner.innerHTML = '<span style="color:#ef4444">' + data.content + '</span>'
+              }
+            } catch (e) {}
+          }
+        }
+      } catch (err) {
+        var inner = aiDiv.querySelector('.msg-content-inner')
+        if (inner) inner.innerHTML = '<span style="color:#ef4444">请求失败: ' + err.message + '</span>'
+      }
+      isStreaming = false
+      if (sendBtn) sendBtn.disabled = false
+      if (mobileSendBtn) mobileSendBtn.disabled = false
+    }
+
+    // ============================================================
+    // 添加消息（兼容桌面+手机两个chatBox）
+    // ============================================================
+    function addMessage(content, type, isStreaming, fileInfo, msgId, feedback) {
+      isStreaming = isStreaming || false
+      feedback = feedback || 0
+      // 同时写入桌面和手机聊天区
+      var box = document.getElementById('chatBox')
+      var mobileBox = document.getElementById('mobileChatBox')
+      var targetBox = window.innerWidth < 768 ? mobileBox : box
+      if (!targetBox) targetBox = box  // fallback
+
+      var div = document.createElement('div')
+      var isUser = (type === 'user')
+
+      var nameLabel = isUser ? '我' : (currentAgentName || 'AI助手')
+      var nameColor = isUser
         ? (document.documentElement.getAttribute('data-theme') === 'dark' ? 'var(--accent-purple)' : '#7C3AED')
         : (document.documentElement.getAttribute('data-theme') === 'dark' ? 'var(--accent-blue)' : '#2563EB')
 
-      let contentHtml = ''
+      var contentHtml = ''
       if (isStreaming) {
         contentHtml = '<span class="typing-cursor"></span>'
       } else {
         contentHtml = renderMarkdown(content)
       }
 
-      let fileHtml = ''
+      var fileHtml = ''
       if (fileInfo) {
         fileHtml = '<div style="background:' + (isUser ? 'rgba(255,255,255,0.15)' : 'rgba(0,212,255,0.08)') + ';border:1px solid ' + (isUser ? 'rgba(255,255,255,0.2)' : 'rgba(0,212,255,0.2)') + ';border-radius:8px;padding:6px 10px;margin-bottom:8px;font-size:12px;display:flex;align-items:center;gap:6px;"><span>' + fileIcon(fileInfo.name) + '</span><span class="truncate max-w-[150px]">' + fileInfo.name + '</span><span style="opacity:0.6;">' + formatSize(fileInfo.size) + '</span></div>'
       }
 
       div.setAttribute('data-msg-type', type)
+      if (msgId) div.setAttribute('data-msg-id', msgId)
       div.className = 'flex flex-col ' + (isUser ? 'items-end' : 'items-start')
-      // AI 头像（大图标）放在名字后面
-      const aiAvatarHtml = '<div class="avatar avatar-ai"><img src="' + currentAgentIcon + '" class="avatar-img" alt="AI"></div>'
-      const userAvatar = '<i class="fa-solid fa-user text-sm"></i>'
+
+      // 智能体头像：图片路径用 img，emoji 直接显示文字
+      var isEmojiIcon = !currentAgentIcon || !currentAgentIcon.startsWith('/')
+      var aiAvatarHtml = isEmojiIcon
+        ? '<div class="avatar avatar-ai" style="font-size:18px;">' + (currentAgentIcon || '🤖') + '</div>'
+        : '<div class="avatar avatar-ai"><img src="' + currentAgentIcon + '" class="avatar-img" alt="AI"></div>'
+      var userAvatar = '<i class="fa-solid fa-user text-sm"></i>'
+
+      var actionHtml = ''
+      if (!isUser && !isStreaming) {
+        var fbUp = feedback === 1 ? 'feedback-active' : ''
+        var fbDown = feedback === -1 ? 'feedback-active' : ''
+        actionHtml = '<div class="msg-actions">' +
+          '<button class="msg-action-btn feedback-up ' + fbUp + '" onclick="feedbackMsg(this, 1)" title="有用">👍</button>' +
+          '<button class="msg-action-btn feedback-down ' + fbDown + '" onclick="feedbackMsg(this, -1)" title="没用">👎</button>' +
+          '<button class="msg-action-btn" onclick="regenerateMsg(this)" title="重新生成">🔄</button>' +
+          '<button class="msg-action-btn" onclick="sendToOutputPanel(this)" title="发送到产出面板">📌</button>' +
+          '<button class="msg-action-btn copy-btn-inline" onclick="copyMsgContent(this)" title="复制">📋</button>' +
+        '</div>'
+      }
+
       div.innerHTML =
         '<div class="flex items-center gap-2 mb-1 ' + (isUser ? 'flex-row-reverse' : '') + '">' +
           (isUser ? '<div class="avatar avatar-user">' + userAvatar + '</div>' : '') +
@@ -415,72 +1737,219 @@ adjustInputBar();
         '<div class="msg-content ' + (isUser ? 'ml-auto' : '') + '">' +
           fileHtml +
           '<div class="msg-content-inner">' + contentHtml + '</div>' +
+          actionHtml +
         '</div>'
 
-      box.appendChild(div)
+      targetBox.appendChild(div)
       scrollToBottom()
       return div
     }
 
-    // File Handling
+    // ============================================================
+    // 右栏产出面板：仅显示用户手动发送的最终产出
+    // ============================================================
+    var rightPanelOutputs = []  // 存储所有产出项 { content, agentName, time }
+
+    function sendToOutputPanel(btn) {
+      // 从按钮向上找到 msg-content，再找 msg-content-inner
+      var msgActions = btn.closest('.msg-actions')
+      var msgContent = msgActions ? msgActions.closest('.msg-content') : null
+      var inner = msgContent ? msgContent.querySelector('.msg-content-inner') : null
+      if (!inner) return
+      var content = inner.innerHTML
+      var agentName = currentAgentName || '智能体'
+      var now = new Date()
+      var timeStr = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-' + String(now.getDate()).padStart(2,'0') + ' ' + String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0')
+      rightPanelOutputs.push({ content: content, agentName: agentName, time: timeStr })
+      renderRightPanel()
+      // 视觉反馈
+      btn.textContent = '✅'
+      btn.style.color = 'var(--accent-blue)'
+      setTimeout(function() { btn.textContent = '📌'; btn.style.color = '' }, 1500)
+    }
+
+    function renderRightPanel() {
+      var rightContent = document.getElementById('rightPanelContent')
+      var rightPlaceholder = document.getElementById('rightPlaceholder')
+      if (!rightContent) return
+      if (rightPanelOutputs.length === 0) {
+        if (rightPlaceholder) rightPlaceholder.style.display = ''
+        rightContent.innerHTML = ''
+        rightContent.appendChild(rightPlaceholder)
+        return
+      }
+      if (rightPlaceholder) rightPlaceholder.style.display = 'none'
+      var html = ''
+      // 只显示最新一条产出（用户说"只显示最后的结果"）
+      var item = rightPanelOutputs[rightPanelOutputs.length - 1]
+      html += '<div class="output-item">' +
+        '<div class="output-item-header">' +
+          '<span class="output-item-label">📌 最终产出</span>' +
+          '<span class="output-item-time">' + item.time + '</span>' +
+        '</div>' +
+        '<div class="output-item-body">' + item.content + '</div>' +
+        '<div class="output-item-actions">' +
+          '<button class="output-btn" onclick="downloadOutput(\'txt\')" title="下载为TXT">📄 TXT</button>' +
+          '<button class="output-btn" onclick="downloadOutput(\'md\')" title="下载为Markdown">📝 MD</button>' +
+          '<button class="output-btn" onclick="copyOutputContent()" title="复制内容">📋 复制</button>' +
+          '<button class="output-btn" onclick="clearOutputPanel()" title="清空" style="margin-left:auto;color:var(--text-muted);">🗑️ 清空</button>' +
+        '</div>' +
+      '</div>'
+      rightContent.innerHTML = html
+
+      // 手机端同步
+      var mobileOutput = document.getElementById('mobileOutputContent')
+      if (mobileOutput) {
+        mobileOutput.innerHTML = '<div class="output-item-body" style="padding:16px;">' + item.content + '</div>'
+      }
+    }
+
+    function getOutputText() {
+      var item = rightPanelOutputs[rightPanelOutputs.length - 1]
+      if (!item) return ''
+      // 将 HTML 转为纯文本
+      var tmp = document.createElement('div')
+      tmp.innerHTML = item.content
+      return tmp.innerText || tmp.textContent || ''
+    }
+
+    function getOutputMarkdown() {
+      var item = rightPanelOutputs[rightPanelOutputs.length - 1]
+      if (!item) return ''
+      // 简单 HTML→Markdown（保留基本格式）
+      var html = item.content
+      // 先尝试从 renderMarkdown 的反向思路，直接用 innerText
+      var tmp = document.createElement('div')
+      tmp.innerHTML = html
+      return (tmp.innerText || tmp.textContent || '').trim()
+    }
+
+    function downloadOutput(format) {
+      var text = getOutputText()
+      var mdText = getOutputMarkdown()
+      var agentName = (rightPanelOutputs[rightPanelOutputs.length - 1] || {}).agentName || '产出'
+      var filename = agentName + (format === 'txt' ? '.txt' : '.md')
+      var content = format === 'txt' ? text : mdText
+      var blob = new Blob([content], { type: 'text/plain;charset=utf-8' })
+      var a = document.createElement('a')
+      a.href = URL.createObjectURL(blob)
+      a.download = filename
+      a.click()
+      URL.revokeObjectURL(a.href)
+    }
+
+    function copyOutputContent() {
+      var text = getOutputText()
+      var ta = document.createElement('textarea')
+      ta.value = text
+      ta.style.position = 'fixed'
+      ta.style.left = '-9999px'
+      document.body.appendChild(ta)
+      ta.select()
+      document.execCommand('copy')
+      document.body.removeChild(ta)
+      alert('已复制到剪贴板')
+    }
+
+    function clearOutputPanel() {
+      rightPanelOutputs = []
+      renderRightPanel()
+    }
+
+    // 保留原 updateRightPanel 名称作为兼容空函数（旧调用已移除）
+    function updateRightPanel(content) {
+      // 不再自动更新，由用户手动发送
+    }
+
+    // ============================================================
+    // 文件处理（桌面+手机共用）
+    // ============================================================
     function updateFilePreview() {
-      const area = document.getElementById('filePreviewArea')
-      if (pendingFiles.length === 0) { area.classList.add('hidden'); area.innerHTML = ''; return }
-      area.classList.remove('hidden')
-      area.innerHTML = pendingFiles.map(function(f, i) {
+      var area = document.getElementById('filePreviewArea')
+      var mobileArea = document.getElementById('mobileFilePreviewArea')
+      var html = pendingFiles.map(function(f, i) {
         return '<div class="file-pill">' +
           fileIcon(f.name) +
           '<span class="truncate max-w-[120px]">' + f.name + '</span>' +
           '<span class="text-xs opacity-50">' + formatSize(f.size) + '</span>' +
-          '<span class="remove" onclick="removeFile(' + i + ')" style="cursor:pointer;opacity:0.6;" title="移除">✕</span>' +
+          '<span onclick="removeFile(' + i + ')" style="cursor:pointer;opacity:0.6;" title="移除">✕</span>' +
         '</div>'
       }).join('')
+      if (area) {
+        if (pendingFiles.length === 0) { area.classList.add('hidden'); area.innerHTML = ''; } 
+        else { area.classList.remove('hidden'); area.innerHTML = html; }
+      }
+      if (mobileArea) {
+        if (pendingFiles.length === 0) { mobileArea.classList.add('hidden'); mobileArea.innerHTML = ''; }
+        else { mobileArea.classList.remove('hidden'); mobileArea.innerHTML = html; }
+      }
     }
 
     function removeFile(idx) {
       pendingFiles.splice(idx, 1)
       updateFilePreview()
-      document.getElementById('fileInput').value = ''
+      var fi = document.getElementById('fileInput')
+      if (fi) fi.value = ''
+      var mfi = document.getElementById('mobileFileInput')
+      if (mfi) mfi.value = ''
     }
 
-    document.getElementById('fileInput').addEventListener('change', function() {
-      const files = Array.from(this.files)
-      if (files.length === 0) return
-      files.forEach(function(f) {
-        const exists = pendingFiles.some(function(pf) { return pf.name === f.name && pf.size === f.size })
+    // 桌面端文件选择
+    var fileInputEl = document.getElementById('fileInput')
+    if (fileInputEl) {
+      fileInputEl.addEventListener('change', function() {
+        handleFileSelect(this.files)
+      })
+    }
+    // 手机端文件选择
+    var mobileFileInputEl = document.getElementById('mobileFileInput')
+    if (mobileFileInputEl) {
+      mobileFileInputEl.addEventListener('change', function() {
+        handleFileSelect(this.files)
+      })
+    }
+
+    function handleFileSelect(files) {
+      var fileArr = Array.from(files)
+      if (fileArr.length === 0) return
+      fileArr.forEach(function(f) {
+        var exists = pendingFiles.some(function(pf) { return pf.name === f.name && pf.size === f.size })
         if (!exists) { pendingFiles.push({ file: f, file_id: null, name: f.name, size: f.size }) }
       })
       updateFilePreview()
       scrollToBottom()
-      files.forEach(function(f) {
-        const existing = pendingFiles.find(function(pf) { return pf.name === f.name && pf.size === f.size && !pf.file_id })
+      fileArr.forEach(function(f) {
+        var existing = pendingFiles.find(function(pf) { return pf.name === f.name && pf.size === f.size && !pf.file_id })
         if (existing) uploadFile(existing)
       })
-      this.value = ''
-    })
+      // 清空input
+      var fi = document.getElementById('fileInput')
+      if (fi) fi.value = ''
+      var mfi = document.getElementById('mobileFileInput')
+      if (mfi) mfi.value = ''
+    }
 
     async function uploadFile(fileItem) {
       isUploading = true
-      const progressBar = document.getElementById('uploadProgress')
-      progressBar.style.width = '30%'
+      var progressBar = document.getElementById('uploadProgress')
+      if (progressBar) progressBar.style.width = '30%'
       try {
-        const formData = new FormData()
+        var formData = new FormData()
         formData.append('file', fileItem.file, fileItem.name)
-        const res = await fetch('/api/upload', {
+        var res = await fetch('/api/upload', {
           method: 'POST',
           headers: { 'Authorization': 'Bearer ' + token },
           body: formData
         })
-        progressBar.style.width = '80%'
-        const data = await res.json()
+        if (progressBar) progressBar.style.width = '80%'
+        var data = await res.json()
         if (data.success) {
           fileItem.file_id = data.file_id
-          progressBar.style.width = '100%'
-          setTimeout(function() { progressBar.style.width = '0%' }, 500)
+          if (progressBar) { progressBar.style.width = '100%'; setTimeout(function() { progressBar.style.width = '0%' }, 500) }
           updateFilePreview()
         } else { throw new Error(data.error || '上传失败') }
       } catch (err) {
-        const idx = pendingFiles.indexOf(fileItem)
+        var idx = pendingFiles.indexOf(fileItem)
         if (idx > -1) pendingFiles.splice(idx, 1)
         updateFilePreview()
         addMessage('文件上传失败: ' + fileItem.name + ' - ' + (err.message || err), 'ai')
@@ -488,117 +1957,241 @@ adjustInputBar();
       isUploading = false
     }
 
-    // Chat Submit
-    // Auto-resize textarea
-    const msgInput = document.getElementById('msgInput');
-    msgInput.addEventListener('input', function() {
-      this.style.height = 'auto';
-      this.style.height = Math.min(this.scrollHeight, 120) + 'px';
-    });
-    
-    // Handle Enter/Shift+Enter
-    msgInput.addEventListener('keydown', function(e) {
-      if (e.key === 'Enter' && !e.shiftKey) {
-        e.preventDefault();
-        document.getElementById('chatForm').dispatchEvent(new Event('submit'));
-      }
-    });
-    
-    document.getElementById('chatForm').addEventListener('submit', async function(e) {
-      e.preventDefault()
-      if (isStreaming || isUploading) return
+    // ============================================================
+    // 发送消息（桌面+手机共用）
+    // ============================================================
+    function setupChatForm(formId, inputId, sendBtnId, fileInputId) {
+      var form = document.getElementById(formId)
+      if (!form) return
+      var input = document.getElementById(inputId)
+      var sendBtn = document.getElementById(sendBtnId)
 
-      const input = document.getElementById('msgInput')
-      const msg = input.value.trim()
-      const hasFiles = pendingFiles.length > 0
-      if (!msg && !hasFiles) return
-
-      msgInput.value = ''; msgInput.style.height = 'auto'
-      isStreaming = true
-      document.getElementById('sendBtn').disabled = true
-
-      const uploadPromises = pendingFiles.filter(function(f) { return !f.file_id }).map(function(f) { return uploadFile(f) })
-      if (uploadPromises.length > 0) {
-        await Promise.all(uploadPromises)
-        const failed = pendingFiles.filter(function(f) { return !f.file_id })
-        failed.forEach(function(f) { const idx = pendingFiles.indexOf(f); if (idx > -1) pendingFiles.splice(idx, 1) })
-        updateFilePreview()
-      }
-
-      const fileIds = pendingFiles.map(function(f) { return f.file_id }).filter(Boolean)
-      const fileInfos = pendingFiles.map(function(f) { return { name: f.name, size: f.size } })
-      const userMsg = msg || (fileIds.length > 0 ? '[上传了 ' + fileInfos.length + ' 个文件]' : '')
-      addMessage(userMsg, 'user', false, fileInfos.length > 0 ? fileInfos[0] : null)
-      saveMessage('user', userMsg)
-      const sentFiles = pendingFiles.splice(0)
-      updateFilePreview()
-
-      const aiDiv = addMessage('', 'ai', true)
-
-      try {
-        const body = { message: msg || '请分析我上传的文件', conversation_id: conversationId }
-        if (fileIds.length > 0) { body.file_id = fileIds[0] }
-        const res = await fetch('/api/chat/' + currentAgentId, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
-          body: JSON.stringify(body)
+      if (input) {
+        input.addEventListener('input', function() {
+          this.style.height = 'auto'
+          this.style.height = Math.min(this.scrollHeight, 120) + 'px'
         })
-        const reader = res.body.getReader()
-        const decoder = new TextDecoder()
-        let buffer = ''
-        let fullContent = ''
-        while (true) {
-          const { done, value } = await reader.read()
-          if (done) break
-          buffer += decoder.decode(value, { stream: true })
-          const lines = buffer.split('\n')
-          buffer = lines.pop() || ''
-          for (const line of lines) {
-            if (!line.startsWith('data: ')) continue
-            const jsonStr = line.slice(6).trim()
-            if (!jsonStr || jsonStr === '[DONE]') continue
-            try {
-              const data = JSON.parse(jsonStr)
-              if (data.type === 'start') { conversationId = data.conversation_id }
-              else if (data.type === 'delta') {
-                fullContent += data.content
-                // 流式阶段只显示纯文本，避免未闭合的markdown符号被渲染
-                const escaped = fullContent.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br/>')
-                aiDiv.querySelector('.msg-content-inner').innerHTML = escaped + '<span class="typing-cursor"></span>'
-                scrollToBottom()
-              } else if (data.type === 'done') {
-                fullContent = data.full_content || fullContent
-                if (data.usage) {
-                }
-              } else if (data.type === 'error') {
-                aiDiv.querySelector('.msg-content-inner').innerHTML = '<span style="color:#ef4444">' + data.content + '</span>'
-              }
-            } catch (e) {}
+        input.addEventListener('keydown', function(e) {
+          if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault()
+            form.dispatchEvent(new Event('submit'))
           }
-        }
-        const cursor = aiDiv.querySelector('.typing-cursor')
-        if (cursor) cursor.remove()
-        aiDiv.querySelector('.msg-content-inner').innerHTML = renderMarkdown(fullContent)
-        // 保存 AI 回复到历史
-        if (fullContent) saveMessage('assistant', fullContent)
-      } catch (err) {
-        aiDiv.querySelector('.msg-content-inner').innerHTML = '<span style="color:#ef4444">请求失败: ' + err.message + '</span>'
+        })
       }
-      isStreaming = false
-      document.getElementById('sendBtn').disabled = false
-    })
 
-    // ============ 对话历史 ============
-    // 返回 true 表示有历史消息，false 表示空历史
+      form.addEventListener('submit', async function(e) {
+        e.preventDefault()
+        if (isStreaming || isUploading) return
+
+        var msg = input ? input.value.trim() : ''
+        var hasFiles = pendingFiles.length > 0
+        if (!msg && !hasFiles) return
+
+        if (input) { input.value = ''; input.style.height = 'auto' }
+        isStreaming = true
+        if (sendBtn) sendBtn.disabled = true
+
+        var uploadPromises = pendingFiles.filter(function(f) { return !f.file_id }).map(function(f) { return uploadFile(f) })
+        if (uploadPromises.length > 0) {
+          await Promise.all(uploadPromises)
+          var failed = pendingFiles.filter(function(f) { return !f.file_id })
+          failed.forEach(function(f) { var idx = pendingFiles.indexOf(f); if (idx > -1) pendingFiles.splice(idx, 1) })
+          updateFilePreview()
+        }
+
+        var fileIds = pendingFiles.map(function(f) { return f.file_id }).filter(Boolean)
+        var fileInfos = pendingFiles.map(function(f) { return { name: f.name, size: f.size } })
+        var userMsg = msg || (fileIds.length > 0 ? '[上传了 ' + fileInfos.length + ' 个文件]' : '')
+        addMessage(userMsg, 'user', false, fileInfos.length > 0 ? fileInfos[0] : null)
+        saveMessage('user', userMsg)
+        var sentFiles = pendingFiles.splice(0)
+        updateFilePreview()
+
+        var aiDiv = addMessage('', 'ai', true)
+
+        try {
+          var body = { message: msg || '请分析我上传的文件', conversation_id: conversationId }
+          if (fileIds.length > 0) { body.file_id = fileIds[0] }
+          var res = await fetch('/api/chat/' + currentAgentId, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+            body: JSON.stringify(body)
+          })
+          if (!res.ok) {
+            var errMsg = '请求失败'
+            try { var errData = await res.json(); errMsg = errData.error || errMsg } catch(e) {}
+            aiDiv.querySelector('.msg-content-inner').innerHTML = '<span style="color:#ef4444">' + errMsg + '</span>'
+            isStreaming = false
+            if (sendBtn) sendBtn.disabled = false
+            return
+          }
+          var reader = res.body.getReader()
+          var decoder = new TextDecoder()
+          var buffer = ''
+          var fullContent = ''
+          while (true) {
+            var r = await reader.read()
+            if (r.done) break
+            buffer += decoder.decode(r.value, { stream: true })
+            var lines = buffer.split('\n')
+            buffer = lines.pop() || ''
+            for (var l = 0; l < lines.length; l++) {
+              var line = lines[l]
+              if (!line.startsWith('data: ')) continue
+              var jsonStr = line.slice(6).trim()
+              if (!jsonStr || jsonStr === '[DONE]') continue
+              try {
+                var data = JSON.parse(jsonStr)
+                if (data.type === 'start') { conversationId = data.conversation_id }
+                else if (data.type === 'delta') {
+                  fullContent += data.content
+                  var escaped = fullContent.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br/>')
+                  var inner = aiDiv.querySelector('.msg-content-inner')
+                  if (inner) inner.innerHTML = escaped + '<span class="typing-cursor"></span>'
+                  scrollToBottom()
+                } else if (data.type === 'done') {
+                  fullContent = data.full_content || fullContent
+                  if (data.msg_id) {
+                    aiDiv.setAttribute('data-msg-id', data.msg_id)
+                    var inner = aiDiv.querySelector('.msg-content-inner')
+                    if (inner) inner.innerHTML = renderMarkdown(fullContent)
+                    var msgContent = aiDiv.querySelector('.msg-content')
+                    if (msgContent && !msgContent.querySelector('.msg-actions')) {
+                      var newAction = document.createElement('div')
+                      newAction.className = 'msg-actions'
+                      newAction.innerHTML =
+                        '<button class="msg-action-btn feedback-up" onclick="feedbackMsg(this, 1)" title="有用">👍</button>' +
+                        '<button class="msg-action-btn feedback-down" onclick="feedbackMsg(this, -1)" title="没用">👎</button>' +
+                        '<button class="msg-action-btn" onclick="regenerateMsg(this)" title="重新生成">🔄</button>' +
+                        '<button class="msg-action-btn" onclick="sendToOutputPanel(this)" title="发送到产出面板">📌</button>' +
+                        '<button class="msg-action-btn copy-btn-inline" onclick="copyMsgContent(this)" title="复制">📋</button>'
+                      msgContent.appendChild(newAction)
+                    }
+                  }
+                  // 标记工作流进度 + 步骤进度推进
+                  advanceStep()
+                  markAgentDone(String(currentAgentId))
+                } else if (data.type === 'error') {
+                  var inner = aiDiv.querySelector('.msg-content-inner')
+                  if (inner) inner.innerHTML = '<span style="color:#ef4444">' + data.content + '</span>'
+                }
+              } catch (e) {}
+            }
+          }
+          var cursor = aiDiv.querySelector('.typing-cursor')
+          if (cursor) cursor.remove()
+        } catch (err) {
+          var inner = aiDiv.querySelector('.msg-content-inner')
+          if (inner) inner.innerHTML = '<span style="color:#ef4444">请求失败: ' + err.message + '</span>'
+        }
+        isStreaming = false
+        if (sendBtn) sendBtn.disabled = false
+      })
+    }
+
+    // ============================================================
+    // 单智能体步骤进度
+    // ============================================================
+    // 9个智能体各自的步骤定义（3-5步）
+    var agentSteps = {
+      '101': ['锚定方向', '挖掘痛点', '描绘标签', '输出报告'],
+      '102': ['核对风格', '修正偏差', '锁定风格', '规避雷区', '输出报告'],
+      '103': ['信息解析', '用户画像', '价值提炼', '核心价值'],
+      '104': ['身份收集', '语言风格', '用户偏好', '创作执行'],
+      '105': ['选题方向', '选定方向', '拆解场景', '确认场景', '话题框架', '撰写发布'],
+      '106': ['选题定位', '脚本设计', '口播文案', '互动引导'],
+      '107': ['排班规划', '内容策划', '话术设计', '排期输出'],
+      '108': ['素材判断', '精准补问', '三版输出', '使用建议'],
+      '109': [],
+      '110': ['业务基因', '时间结构', '标准化评估', '收入结构', '增长瓶颈', '报告输出']
+    }
+
+    // 从 localStorage 读取步骤进度 { agentId: currentStepIndex }
+    function loadStepProgress() {
+      try {
+        var data = localStorage.getItem('babao_step_progress')
+        return data ? JSON.parse(data) : {}
+      } catch(e) { return {} }
+    }
+
+    // 保存步骤进度到 localStorage
+    function saveStepProgress() {
+      try {
+        localStorage.setItem('babao_step_progress', JSON.stringify(stepProgress))
+      } catch(e) {}
+    }
+
+    // 当前步骤进度 { agentId: currentStepIndex(0-based) }
+    var stepProgress = loadStepProgress()
+
+    // 渲染当前智能体的步骤进度条
+    function renderStepProgress() {
+      var inner = document.getElementById('stepProgressInner')
+      var bar = document.getElementById('stepProgressBar')
+      if (!inner || !bar) return
+      var steps = agentSteps[String(currentAgentId)]
+      if (!steps || steps.length === 0) {
+        bar.style.display = 'none'
+        return
+      }
+      bar.style.display = ''
+      var currentStep = stepProgress[String(currentAgentId)] || 0
+      var html = ''
+      steps.forEach(function(label, idx) {
+        var cls = idx < currentStep ? 'done' : (idx === currentStep ? 'active' : '')
+        html += '<div class="step-item ' + cls + '" data-step="' + idx + '">' +
+          '<div class="step-dot"></div>' +
+          '<div class="step-label">' + label + '</div>' +
+          (idx < steps.length - 1 ? '<div class="step-connector ' + (idx < currentStep ? 'done' : '') + '"></div>' : '') +
+        '</div>'
+      })
+      inner.innerHTML = html
+    }
+
+    // AI回复完成时推进一步
+    function advanceStep() {
+      var key = String(currentAgentId)
+      var steps = agentSteps[key]
+      if (!steps) return
+      var current = stepProgress[key] || 0
+      if (current < steps.length) {
+        stepProgress[key] = current + 1
+        saveStepProgress()
+        renderStepProgress()
+      }
+    }
+
+    // ============================================================
+    // 工作流进度
+    // ============================================================
+    function markAgentDone(agentId) {
+      workflowProgress[agentId] = true
+      var desktopItem = document.getElementById('agentItem_' + agentId)
+      if (desktopItem) {
+        desktopItem.classList.add('done')
+        if (!desktopItem.querySelector('.agent-done-icon')) {
+          var icon = document.createElement('i')
+          icon.className = 'fa-solid fa-circle-check agent-done-icon'
+          desktopItem.appendChild(icon)
+        }
+      }
+      var mobileItem = document.getElementById('mobileAgentItem_' + agentId)
+      if (mobileItem) mobileItem.classList.add('done')
+    }
+
+    // ============================================================
+    // 历史消息
+    // ============================================================
     async function loadHistory() {
       try {
-        const res = await fetch('/api/history?bot_id=' + currentAgentId, {
+        var res = await fetch('/api/history?bot_id=' + currentBotId, {
           headers: { 'Authorization': 'Bearer ' + token }
         })
-        const data = await res.json()
+        var data = await res.json()
         if (data.success && data.history && data.history.length > 0) {
           data.history.forEach(function(msg) {
-            addMessage(msg.content, msg.role, false, null)
+            var msgId = msg.msg_id || msg.id
+            addMessage(msg.content, msg.role === 'assistant' ? 'ai' : msg.role, false, null, msgId, msg.feedback)
           })
           return true
         }
@@ -606,23 +2199,23 @@ adjustInputBar();
       } catch (e) { console.error('加载历史失败:', e); return false }
     }
 
-    // 显示默认欢迎语（写死，不调AI）
-    // 各智能体欢迎语按 agentId 写死，卡片描述保持一句话短介绍
-    const welcomeMessages = {
-      '1': '很多人的IP做不起来，不是因为能力不够，而是定位没找准。我是商业定位分析师，帮你梳理个人IP、找到差异化卖点。说说你现在是什么赛道，咱们一起来拆。',
-      '2': '先别急着写——你的风格其实已经藏在过去的内容里了。把你觉得最能代表自己的文字内容发给我，我帮你分析出核心特质和表达风格，帮你更清醒地认识自己。',
-      '3': '你和别人到底不一样在哪？这句话值100万。我是价值锚点定位师，帮你提炼差异化竞争策略，找到那个让人非你不可的理由。来，说说你所在的赛道和现状。',
-      '4': '一篇好文章不是写出来的，是想出来的。我是公众号写作师，从选题策划到成稿打磨，帮你输出有观点、有深度的内容。今天有什么选题想聊聊？',
-      '5': '我是小红书/小绿书文案助手，帮你写出适配平台调性的图文内容。说说你的选题或产品，咱们一起打磨出吸引人的标题和正文～',
-      '6': '别怕上镜，你的表达力可能比你想象中好得多～我是视频号口播文案师，帮你把想法变成能打动人的口播稿。想做什么主题？咱们先搭个框架试试。',
-      '7': '朋友圈不是靠发，是靠排的。我是朋友圈排班策划官，帮你规划一周的发布节奏、内容搭配，让每条朋友圈都踩在点上。你平时发圈频率怎么样？咱们先看看现状。',
-      '8': '好的朋友圈不是卖东西，是让人偷偷看了一遍又一遍。我是朋友圈灵魂写手，帮你写出有温度、有共鸣的内容，让每条圈都像一次真实的朋友交流。今天想给谁看？想说什么心情？',
-      '9': '嗨～我是你的文案风格调整师 ✨ 从强势大女主到松弛生活感，从专业导师到直球促销——你想要的风格我都能帮你调出来。先直接把内容发给我，或者告诉我想走什么路线，咱们试试看！'
+    // 欢迎语
+    var welcomeMessages = {
+      '101': '很多人的IP做不起来，不是因为能力不够，而是定位没找准。我是商业定位分析师，帮你梳理个人IP、找到差异化卖点。说说你现在是什么赛道，咱们一起来拆。',
+      '102': '先别急着写——你的风格其实已经藏在过去的内容里了。把你觉得最能代表自己的文字内容发给我，我帮你分析出核心特质和表达风格，帮你更清醒地认识自己。',
+      '103': '你和别人到底不一样在哪？这句话值100万。我是价值锚点定位师，帮你提炼差异化竞争策略，找到那个让人非你不可的理由。来，说说你所在的赛道和现状。',
+      '104': '一篇好文章不是写出来的，是想出来的。我是公众号写作师，从选题策划到成稿打磨，帮你输出有观点、有深度的内容。今天有什么选题想聊聊？',
+      '105': '我是小红书/小绿书文案助手，帮你写出适配平台调性的图文内容。说说你的选题或产品，咱们一起打磨出吸引人的标题和正文～',
+      '106': '别怕上镜，你的表达力可能比你想象中好得多～我是视频号口播文案师，帮你把想法变成能打动人的口播稿。想做什么主题？咱们先搭个框架试试。',
+      '107': '朋友圈不是靠发，是靠排的。我是朋友圈排班策划官，帮你规划一周的发布节奏、内容搭配，让每条朋友圈都踩在点上。你平时发圈频率怎么样？咱们先看看现状。',
+      '108': '好的朋友圈不是卖东西，是让人偷偷看了一遍又一遍。我是朋友圈灵魂写手，帮你写出有温度、有共鸣的内容，让每条圈都像一次真实的朋友交流。今天想给谁看？想说什么心情？',
+      '109': '嗨～我是你的文案风格调整师 ✨ 从强势大女主到松弛生活感，从专业导师到直球促销——你想要的风格我都能帮你调出来。先直接把内容发给我，或者告诉我想走什么路线，咱们试试看！',
+      '110': '我是五维商业诊断师 🩺 从商业模式、财务结构、运营效率、竞争壁垒、增长空间五个维度，帮你全面诊断企业状态并给出可执行优化方案。说说你的企业或项目情况，咱们一起来把把脉。'
     }
+
     function showWelcome() {
-      const welcomeText = welcomeMessages[String(currentAgentId)] || '你好，有什么可以帮你？'
+      var welcomeText = welcomeMessages[String(currentAgentId)] || '你好，有什么可以帮你？'
       addMessage(welcomeText, 'ai', false, null)
-      // 欢迎语不保存到历史（刷新页后再显示）
     }
 
     async function saveMessage(role, content) {
@@ -630,36 +2223,192 @@ adjustInputBar();
         await fetch('/api/history', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
-          body: JSON.stringify({ bot_id: currentAgentId, role: role, content: content })
+          body: JSON.stringify({ bot_id: currentBotId, role: role, content: content })
         })
       } catch (e) { console.error('保存消息失败:', e) }
     }
 
-    // 清空历史
     async function clearHistory() {
       if (!confirm('确定清空当前智能体的所有对话历史？')) return
       try {
-        const res = await fetch('/api/history?bot_id=' + currentAgentId, {
+        var res = await fetch('/api/history?bot_id=' + currentBotId, {
           method: 'DELETE',
           headers: { 'Authorization': 'Bearer ' + token }
         })
-        const data = await res.json()
+        var data = await res.json()
         if (data.success) {
-          document.getElementById('chatBox').innerHTML = ''
+          var box = document.getElementById('chatBox')
+          if (box) box.innerHTML = ''
+          var mobileBox = document.getElementById('mobileChatBox')
+          if (mobileBox) mobileBox.innerHTML = ''
           conversationId = null
           showWelcome()
         }
       } catch (e) { console.error('清空历史失败:', e) }
     }
 
-    // Init
-    ;(async function init() {
-      await loadAgentInfo()
-      const hasHistory = await loadHistory()
-      if (!hasHistory) {
-        showWelcome()
+    // ============================================================
+    // 手机端智能体介绍弹层
+    // ============================================================
+    function showAgentIntro(agentId, tipText) {
+      var overlay = document.getElementById('agentIntroOverlay')
+      var titleEl = document.getElementById('agentIntroTitle')
+      var bodyEl = document.getElementById('agentIntroBody')
+      var agent = agentsData.find(function(a) { return String(a.id) === String(agentId) })
+      if (titleEl) titleEl.textContent = cleanAgentName(agent ? agent.name : '智能体')
+      if (bodyEl) bodyEl.textContent = tipText || (agent ? agent.description : '暂无介绍')
+      if (overlay) overlay.classList.add('show')
+    }
+    function closeAgentIntro() {
+      var overlay = document.getElementById('agentIntroOverlay')
+      if (overlay) overlay.classList.remove('show')
+    }
+
+    // ============================================================
+    // 桌面端悬浮 tooltip（JS 驱动）
+    // ============================================================
+    function showAgentTooltip(el, text) {
+      var tip = document.getElementById('agentTooltip')
+      if (!tip) return
+      tip.textContent = text
+      var rect = el.getBoundingClientRect()
+      // 定位到元素右侧 +8px，垂直居中
+      var left = rect.right + 8
+      var top = rect.top + rect.height / 2 - tip.offsetHeight / 2
+      // 如果超出右边界，翻到左侧
+      if (left + 230 > window.innerWidth) {
+        left = rect.left - 230
       }
+      // 如果超出上边界，贴顶
+      if (top < 4) top = 4
+      // 如果超出下边界，贴底
+      if (top + tip.offsetHeight > window.innerHeight - 4) {
+        top = window.innerHeight - tip.offsetHeight - 4
+      }
+      tip.style.left = left + 'px'
+      tip.style.top = top + 'px'
+      tip.classList.add('show')
+    }
+    function hideAgentTooltip() {
+      var tip = document.getElementById('agentTooltip')
+      if (tip) tip.classList.remove('show')
+    }
+
+    // ========== 退出登录 ==========
+    function doLogout() {
+      localStorage.clear()
+      location.href = '/login.html'
+    }
+
+    // ========== 用户中心 ==========
+    function toggleUserCenter() {
+      var overlay = document.getElementById('userCenterOverlay')
+      if (overlay.style.display === 'flex') {
+        closeUserCenter()
+        return
+      }
+      overlay.style.display = 'flex'
+      loadUserCenter()
+    }
+
+    function closeUserCenter() {
+      document.getElementById('userCenterOverlay').style.display = 'none'
+    }
+
+    async function loadUserCenter() {
+      var content = document.getElementById('userCenterContent')
+      content.innerHTML = '加载中...'
+      try {
+        var profileRes = await fetch('/api/profile', { headers: { 'Authorization': 'Bearer ' + token } })
+        var profileData = await profileRes.json()
+        if (!profileData.success) throw new Error(profileData.error || '获取用户信息失败')
+
+        var u = profileData.user
+        var roleText = u.role === 'admin' ? '管理员' : '普通用户'
+        var memberText = u.membership_active ? '✅ 会员有效（剩余' + u.days_left + '天）' : '❌ 未开通会员'
+
+        var html = '<p><b>用户ID：</b>' + u.id + '</p>'
+        html += '<p><b>手机号：</b>' + u.phone + '</p>'
+        html += '<p><b>角色：</b>' + roleText + '</p>'
+        html += '<p><b>注册时间：</b>' + (u.created_at || '-') + '</p>'
+        html += '<p><b>会员状态：</b>' + memberText + '</p>'
+
+        // 获取 token 使用量汇总
+        var usageRes = await fetch('/api/usage', { headers: { 'Authorization': 'Bearer ' + token } })
+        var usageData = await usageRes.json()
+        if (usageData.success && usageData.usage.length > 0) {
+          var totalPrompt = 0, totalCompletion = 0, totalAll = 0
+          usageData.usage.forEach(function(row) {
+            totalPrompt += row.prompt_tokens || 0
+            totalCompletion += row.completion_tokens || 0
+            totalAll += row.total_tokens || 0
+          })
+          html += '<hr style="margin:10px 0;border-color:#333;">'
+          html += '<p><b>Token 使用统计</b>（最近100条）</p>'
+          html += '<p>输入 Token：' + totalPrompt.toLocaleString() + '</p>'
+          html += '<p>输出 Token：' + totalCompletion.toLocaleString() + '</p>'
+          html += '<p><b>合计：' + totalAll.toLocaleString() + '</b></p>'
+        } else {
+          html += '<hr style="margin:10px 0;border-color:#333;">'
+          html += '<p>暂无 Token 使用记录</p>'
+        }
+
+        content.innerHTML = html
+      } catch(e) {
+        content.innerHTML = '加载失败：' + e.message
+      }
+    }
+
+    // ============================================================
+    // 初始化
+    // ============================================================
+    ;(async function init() {
+      await loadAgentList()           // 先加载智能体列表
+      loadAgentInfoFromData()         // 再用列表数据更新当前智能体信息
+      handleResponsive()
+      // 如果有引导prompt
+      if (initPrompt) {
+        setTimeout(function() {
+          var input = document.getElementById('msgInput')
+          var mobileInput = document.getElementById('mobileMsgInput')
+          if (input) {
+            input.placeholder = decodeURIComponent(initPrompt) + '...'
+            input.classList.add('suggest-pulse')
+            setTimeout(function() { input.classList.remove('suggest-pulse') }, 3000)
+          }
+          if (mobileInput) {
+            mobileInput.placeholder = decodeURIComponent(initPrompt) + '...'
+            mobileInput.classList.add('suggest-pulse')
+            setTimeout(function() { mobileInput.classList.remove('suggest-pulse') }, 3000)
+          }
+        }, 300)
+      }
+      var hasHistory = await loadHistory()
+      if (!hasHistory) { showWelcome() }
+      // 设置聊天表单（桌面+手机）
+      setupChatForm('chatForm', 'msgInput', 'sendBtn', 'fileInput')
+      setupChatForm('mobileChatForm', 'mobileMsgInput', 'mobileSendBtn', 'mobileFileInput')
     })()
   </script>
-</body>
+    <!-- 桌面端悬浮 tooltip（JS 驱动） -->
+    <div id="agentTooltip"></div>
+    <!-- 手机端智能体介绍弹层 -->
+    <div class="agent-intro-overlay" id="agentIntroOverlay" onclick="if(event.target===this)closeAgentIntro()">
+      <div class="agent-intro-card">
+        <h3 id="agentIntroTitle"></h3>
+        <p id="agentIntroBody"></p>
+        <button class="close-btn" onclick="closeAgentIntro()">知道了</button>
+      </div>
+    </div>
+    <!-- 用户中心弹层 -->
+    <div class="agent-intro-overlay" id="userCenterOverlay" onclick="if(event.target===this)closeUserCenter()" style="display:none;">
+      <div class="agent-intro-card" style="max-width:420px;width:90%;">
+        <h3>👤 用户中心</h3>
+        <div id="userCenterContent" style="text-align:left;font-size:14px;line-height:2;">
+          加载中...
+        </div>
+        <button class="close-btn" onclick="closeUserCenter()">关闭</button>
+      </div>
+    </div>
+  </body>
 </html>

@@ -142,21 +142,7 @@
     <div class="max-w-7xl mx-auto px-6 h-16 flex justify-between items-center">
       <div class="flex items-center gap-3">
         <div class="w-9 h-9 rounded-xl flex items-center justify-center">
-          <svg width="32" height="32" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="navGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" style="stop-color:#00D4FF"/>
-                <stop offset="100%" style="stop-color:#7B61FF"/>
-              </linearGradient>
-            </defs>
-            <ellipse cx="50" cy="50" rx="42" ry="16" stroke="url(#navGrad1)" stroke-width="2" fill="none" transform="rotate(-25 50 50)" opacity="0.8"/>
-            <ellipse cx="50" cy="50" rx="42" ry="16" stroke="url(#navGrad1)" stroke-width="2" fill="none" transform="rotate(25 50 50)" opacity="0.8"/>
-            <circle cx="50" cy="50" r="16" fill="url(#navGrad1)" opacity="0.9"/>
-            <circle cx="50" cy="50" r="8" fill="white" opacity="0.3"/>
-            <circle cx="42" cy="42" r="3" fill="#00D4FF"/>
-            <circle cx="58" cy="42" r="3" fill="#7B61FF"/>
-            <circle cx="50" cy="58" r="3" fill="#00D4FF"/>
-          </svg>
+          <img src="/logo_32.png" alt="云策智能AI平台" width="32" height="32" class="rounded-xl">
         </div>
         <span class="font-bold text-lg tracking-wide text-gradient">云策智能AI平台</span>
       </div>
@@ -170,42 +156,7 @@
   <div class="premium-card rounded-2xl w-full max-w-sm p-8 z-10 animate-fade-in-up">
     <div class="text-center mb-8">
       <div class="w-24 h-24 mx-auto mb-6 flex items-center justify-center">
-        <svg width="96" height="96" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="loginGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" style="stop-color:#00D4FF"/>
-              <stop offset="100%" style="stop-color:#7B61FF"/>
-            </linearGradient>
-            <linearGradient id="loginGrad2" x1="100%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" style="stop-color:#7B61FF"/>
-              <stop offset="100%" style="stop-color:#00D4FF"/>
-            </linearGradient>
-            <radialGradient id="sphereGrad" cx="40%" cy="40%">
-              <stop offset="0%" style="stop-color:#ffffff"/>
-              <stop offset="40%" style="stop-color:#00D4FF"/>
-              <stop offset="100%" style="stop-color:#7B61FF"/>
-            </radialGradient>
-          </defs>
-          <ellipse cx="50" cy="50" rx="45" ry="18" stroke="url(#loginGrad1)" stroke-width="2.5" fill="none" transform="rotate(-30 50 50)" opacity="0.9"/>
-          <ellipse cx="50" cy="50" rx="45" ry="18" stroke="url(#loginGrad2)" stroke-width="2.5" fill="none" transform="rotate(30 50 50)" opacity="0.9"/>
-          <circle cx="50" cy="50" r="38" stroke="url(#loginGrad1)" stroke-width="1.5" fill="none" stroke-dasharray="8,5" opacity="0.6"/>
-          <circle cx="50" cy="32" r="5" fill="#00D4FF"/>
-          <circle cx="68" cy="42" r="5" fill="#7B61FF"/>
-          <circle cx="68" cy="58" r="5" fill="#00D4FF"/>
-          <circle cx="50" cy="68" r="5" fill="#7B61FF"/>
-          <circle cx="32" cy="58" r="5" fill="#00D4FF"/>
-          <circle cx="32" cy="42" r="5" fill="#7B61FF"/>
-          <g stroke="#7B61FF" stroke-width="1.2" opacity="0.35">
-            <line x1="50" y1="50" x2="50" y2="32"/>
-            <line x1="50" y1="50" x2="68" y2="42"/>
-            <line x1="50" y1="50" x2="68" y2="58"/>
-            <line x1="50" y1="50" x2="50" y2="68"/>
-            <line x1="50" y1="50" x2="32" y2="58"/>
-            <line x1="50" y1="50" x2="32" y2="42"/>
-          </g>
-          <circle cx="50" cy="50" r="20" fill="url(#sphereGrad)"/>
-          <ellipse cx="43" cy="43" rx="10" ry="8" fill="white" opacity="0.35"/>
-        </svg>
+        <img src="/logo_96.png" alt="云策智能AI平台" width="96" height="96" class="rounded-2xl">
       </div>
       <h1 class="text-2xl font-bold text-gradient">云策智能AI平台</h1>
       <p class="text-secondary text-sm mt-2">管理你的AI助手</p>
@@ -279,7 +230,7 @@
         if (data.success) {
           localStorage.setItem('token', data.token);
           localStorage.setItem('phone', data.phone);
-          window.location.href = '/admin.html';
+          window.location.href = '/chat.html?agent=4';
         } else {
           errorMsg.textContent = data.message;
           errorMsg.classList.remove('hidden');

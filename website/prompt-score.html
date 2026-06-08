@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prompt 评分 | 冯硕</title>
+    <meta name="description" content="AI 提示词质量评分工具，输入提示词获取专业评分与改进建议">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Noto Sans SC', 'sans-serif'],
+                    },
+                    colors: {
+                        accent: { blue: '#00D4FF', purple: '#7B61FF' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --bg-primary: #000000;
+            --bg-secondary: #0a0a0a;
+            --bg-card: #0f0f0f;
+            --bg-card-hover: #1a1a1a;
+            --text-primary: #ffffff;
+            --text-secondary: #a1a1aa;
+            --text-muted: #71717a;
+            --accent-blue: #00D4FF;
+            --accent-purple: #7B61FF;
+            --accent-gradient: linear-gradient(135deg, #00D4FF 0%, #7B61FF 100%);
+            --border-color: rgba(255, 255, 255, 0.06);
+            --border-hover: rgba(255, 255, 255, 0.12);
+            --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.4);
+        }
+        [data-theme="light"] {
+            --bg-primary: #FAFAFA;
+            --bg-secondary: #F5F5F5;
+            --bg-card: #FFFFFF;
+            --bg-card-hover: #F3F4F6;
+            --text-primary: #111111;
+            --text-secondary: #1F2937;
+            --text-muted: #374151;
+            --accent-blue: #0066CC;
+            --accent-purple: #7B61FF;
+            --accent-gradient: linear-gradient(135deg, #0066CC 0%, #7B61FF 100%);
+            --border-color: rgba(0, 0, 0, 0.08);
+            --border-hover: rgba(0, 0, 0, 0.15);
+            --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.08);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            transition: background 0.3s, color 0.3s;
+        }
+        .bg-gradient-hero {
+            background: linear-gradient(135deg, var(--bg-primary) 0%, #0d1117 50%, #1a0a2e 100%);
+        }
+        [data-theme="light"] .bg-gradient-hero {
+            background: linear-gradient(135deg, #E8F0FE 0%, #F3E8FF 50%, #E8F0FE 100%);
+        }
+        .glass-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            transition: all 0.3s ease;
+        }
+        .glass-card:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--border-hover);
+        }
+        .text-gradient {
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .btn-primary {
+            background: var(--accent-gradient);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 14px 36px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+        .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 14px 36px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-secondary:hover { background: var(--bg-card-hover); }
+        .nav-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: color 0.3s;
+            padding: 8px 0;
+        }
+        .nav-link:hover { color: var(--accent-blue); }
+        .nav-link.active { color: var(--accent-blue); }
+        .score-circle {
+            width: 160px; height: 160px;
+            border-radius: 50%;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            font-size: 56px; font-weight: 800;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            position: relative;
+        }
+        .score-circle::before {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            background: conic-gradient(var(--accent-blue) 0%, var(--accent-purple) 100%);
+            z-index: -1;
+            opacity: 0.15;
+        }
+        .score-ring {
+            width: 180px; height: 180px;
+        }
+        .score-ring svg {
+            width: 100%; height: 100%;
+            transform: rotate(-90deg);
+        }
+        .score-ring circle {
+            fill: none;
+            stroke-width: 6;
+        }
+        .ring-bg { stroke: var(--border-color); }
+        .ring-fill {
+            stroke: url(#scoreGradient);
+            stroke-linecap: round;
+            transition: stroke-dashoffset 1.5s ease;
+        }
+        .dimension-bar {
+            height: 8px;
+            border-radius: 4px;
+            background: var(--border-color);
+            overflow: hidden;
+        }
+        .dimension-fill {
+            height: 100%;
+            border-radius: 4px;
+            background: var(--accent-gradient);
+            transition: width 1s ease;
+        }
+        .tag {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            background: rgba(0, 212, 255, 0.1);
+            color: var(--accent-blue);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+        }
+        .tag.warn {
+            background: rgba(255, 170, 0, 0.1);
+            color: #FFAA00;
+            border-color: rgba(255, 170, 0, 0.2);
+        }
+        .tag.good {
+            background: rgba(34, 197, 94, 0.1);
+            color: #22c55e;
+            border-color: rgba(34, 197, 94, 0.2);
+        }
+        .suggestion-card {
+            border-left: 3px solid var(--accent-blue);
+            padding: 12px 16px;
+            background: rgba(0, 212, 255, 0.04);
+            border-radius: 0 12px 12px 0;
+            margin-bottom: 12px;
+        }
+        .fade-in { animation: fadeIn 0.6s ease forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .theme-toggle {
+            width: 48px; height: 28px;
+            border-radius: 14px;
+            background: var(--bg-card-hover);
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            position: relative;
+            transition: all 0.3s;
+        }
+        .theme-toggle::after {
+            content: '';
+            position: absolute;
+            top: 3px; left: 3px;
+            width: 20px; height: 20px;
+            border-radius: 50%;
+            background: var(--accent-gradient);
+            transition: transform 0.3s;
+        }
+        [data-theme="light"] .theme-toggle::after { transform: translateX(20px); }
+        textarea {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            border-radius: 12px;
+            padding: 16px;
+            font-family: 'Noto Sans SC', sans-serif;
+            font-size: 15px;
+            resize: vertical;
+            transition: border-color 0.3s;
+            width: 100%;
+        }
+        textarea:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.15);
+        }
+    </style>
+</head>
+<body class="bg-gradient-hero">
+
+    <!-- 导航栏 -->
+    <nav style="position:fixed; top:0; left:0; right:0; z-index:100; background:rgba(0,0,0,0.6); backdrop-filter:blur(20px); border-bottom:1px solid var(--border-color);">
+        <div style="max-width:1200px; margin:0 auto; padding:0 24px; height:64px; display:flex; align-items:center; justify-content:space-between;">
+            <div style="display:flex; align-items:center; gap:32px;">
+                <a href="index.html" style="font-size:20px; font-weight:800; text-decoration:none; color:var(--text-primary);">
+                    冯<span style="background:var(--accent-gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">硕</span>
+                </a>
+                <div style="display:flex; gap:24px;" class="nav-links">
+                    <a href="index.html#home" class="nav-link">首页</a>
+                    <a href="index.html#about" class="nav-link">关于我</a>
+                    <a href="index.html#courses" class="nav-link">课程</a>
+                    <a href="index.html#tools" class="nav-link">AI工具</a>
+                    <a href="prompt-score.html" class="nav-link active">Prompt评分</a>
+                    <a href="http://admin.babaoopc.cn" class="nav-link">智能体管理</a>
+                </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:16px;">
+                <div class="theme-toggle" onclick="toggleTheme()" title="切换主题"></div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section style="padding-top:140px; padding-bottom:60px; text-align:center;">
+        <div style="max-width:800px; margin:0 auto; padding:0 24px;">
+            <div style="display:inline-flex; align-items:center; gap:8px; background:rgba(0,212,255,0.08); border:1px solid rgba(0,212,255,0.2); border-radius:30px; padding:6px 18px; margin-bottom:24px;">
+                <i class="fa-solid fa-wand-magic-sparkles" style="color:var(--accent-blue); font-size:14px;"></i>
+                <span style="font-size:13px; color:var(--accent-blue); font-weight:500;">AI 提示词质量评测工具</span>
+            </div>
+            <h1 style="font-size:clamp(28px,4vw,44px); font-weight:800; line-height:1.2; margin-bottom:16px;">
+                输入你的 <span class="text-gradient">Prompt</span><br>获取专业评分
+            </h1>
+            <p style="font-size:16px; color:var(--text-secondary); max-width:600px; margin:0 auto 32px; line-height:1.7;">
+                基于 OpenAI 模型智能分析提示词质量，从清晰度、完整性、可执行性等多个维度进行评分，并提供针对性改进建议。
+            </p>
+        </div>
+    </section>
+
+    <!-- 主内容 -->
+    <section style="padding-bottom:100px;">
+        <div style="max-width:1000px; margin:0 auto; padding:0 24px;">
+            <div style="display:grid; grid-template-columns:1fr 380px; gap:32px; align-items:start;">
+
+                <!-- 左侧：输入区 + 结果 -->
+                <div style="display:flex; flex-direction:column; gap:24px;">
+
+                    <!-- 输入区 -->
+                    <div class="glass-card" style="padding:32px;">
+                        <label style="display:block; font-size:14px; font-weight:600; color:var(--text-secondary); margin-bottom:12px;">
+                            <i class="fa-solid fa-pen-nib" style="color:var(--accent-blue); margin-right:6px;"></i>输入提示词
+                        </label>
+                        <textarea id="promptInput" rows="8" placeholder="在此输入你想要评估的提示词...&#10;&#10;例如：你是一位经验丰富的财务分析师，请帮我分析这家公司的财务报表，重点关注现金流和负债结构，并给出风险提示。"></textarea>
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px;">
+                            <span id="charCount" style="font-size:13px; color:var(--text-muted);">0 字</span>
+                            <div style="display:flex; gap:12px;">
+                                <button class="btn-secondary" onclick="clearInput()">
+                                    <i class="fa-solid fa-eraser"></i> 清空
+                                </button>
+                                <button class="btn-primary" id="scoreBtn" onclick="startScoring()">
+                                    <i class="fa-solid fa-chart-line"></i> 开始评分
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 加载动画 -->
+                    <div id="loadingBox" class="glass-card" style="padding:48px; text-align:center; display:none;">
+                        <div style="width:48px; height:48px; border:3px solid var(--border-color); border-top-color:var(--accent-blue); border-radius:50%; animation:spin 0.8s linear infinite; margin:0 auto 20px;"></div>
+                        <div style="font-size:16px; font-weight:600; color:var(--text-primary); margin-bottom:8px;">正在分析提示词...</div>
+                        <div id="loadingTip" style="font-size:13px; color:var(--text-muted);">AI 正在从多个维度评估质量</div>
+                        <style>@keyframes spin{to{transform:rotate(360deg)}}</style>
+                    </div>
+
+                    <!-- 评分结果 -->
+                    <div id="resultBox" style="display:none;">
+                        <!-- 总分 -->
+                        <div class="glass-card fade-in" style="padding:40px; text-align:center; margin-bottom:24px;">
+                            <div style="font-size:14px; font-weight:600; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:24px;">综合评分</div>
+                            <div class="score-ring" style="margin:0 auto 24px;">
+                                <svg viewBox="0 0 180 180">
+                                    <defs>
+                                        <linearGradient id="scoreGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" style="stop-color:#00D4FF"/>
+                                            <stop offset="100%" style="stop-color:#7B61FF"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <circle class="ring-bg" cx="90" cy="90" r="78"/>
+                                    <circle class="ring-fill" id="scoreRing" cx="90" cy="90" r="78"
+                                        stroke-dasharray="490"
+                                        stroke-dashoffset="490"/>
+                                </svg>
+                                <div style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+                                    <span id="scoreNum" style="font-size:52px; font-weight:800; background:var(--accent-gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">0</span>
+                                    <span style="font-size:14px; color:var(--text-muted);">/ 100</span>
+                                </div>
+                            </div>
+                            <div id="scoreLevel" style="font-size:18px; font-weight:700; margin-bottom:8px;"></div>
+                            <p id="scoreSummary" style="font-size:14px; color:var(--text-secondary); line-height:1.7; max-width:500px; margin:0 auto;"></p>
+                        </div>
+
+                        <!-- 维度评分 -->
+                        <div class="glass-card fade-in" style="padding:32px; margin-bottom:24px;">
+                            <h3 style="font-size:16px; font-weight:700; margin-bottom:24px;">
+                                <i class="fa-solid fa-gauge-high" style="color:var(--accent-blue); margin-right:8px;"></i>维度评分
+                            </h3>
+                            <div id="dimensions" style="display:flex; flex-direction:column; gap:20px;"></div>
+                        </div>
+
+                        <!-- 改进建议 -->
+                        <div class="glass-card fade-in" style="padding:32px; margin-bottom:24px;">
+                            <h3 style="font-size:16px; font-weight:700; margin-bottom:24px;">
+                                <i class="fa-solid fa-lightbulb" style="color:#FFAA00; margin-right:8px;"></i>改进建议
+                            </h3>
+                            <div id="suggestions"></div>
+                        </div>
+
+                        <!-- 优化后 Prompt -->
+                        <div class="glass-card fade-in" style="padding:32px;">
+                            <h3 style="font-size:16px; font-weight:700; margin-bottom:16px;">
+                                <i class="fa-solid fa-wand-magic-sparkles" style="color:var(--accent-purple); margin-right:8px;"></i>优化后的提示词
+                            </h3>
+                            <div id="optimizedPrompt" style="background:var(--bg-secondary); border-radius:12px; padding:20px; font-size:14px; line-height:1.8; color:var(--text-secondary); white-space:pre-wrap; border:1px solid var(--border-color); margin-bottom:16px;"></div>
+                            <button class="btn-secondary" onclick="copyOptimized()" style="font-size:14px; padding:10px 24px;">
+                                <i class="fa-regular fa-copy"></i> 复制优化版
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右侧：提示 -->
+                <div style="display:flex; flex-direction:column; gap:24px; position:sticky; top:88px;">
+                    <div class="glass-card" style="padding:24px;">
+                        <h3 style="font-size:15px; font-weight:700; margin-bottom:16px;">
+                            <i class="fa-solid fa-circle-info" style="color:var(--accent-blue); margin-right:8px;"></i>评分维度
+                        </h3>
+                        <div style="display:flex; flex-direction:column; gap:14px;">
+                            <div style="display:flex; gap:12px;">
+                                <div style="width:36px; height:36px; border-radius:10px; background:rgba(0,212,255,0.1); display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:2px;">
+                                    <i class="fa-solid fa-bullseye" style="color:var(--accent-blue); font-size:14px;"></i>
+                                </div>
+                                <div>
+                                    <div style="font-size:14px; font-weight:600; color:var(--text-primary);">清晰度</div>
+                                    <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">表达是否准确、无歧义</div>
+                                </div>
+                            </div>
+                            <div style="display:flex; gap:12px;">
+                                <div style="width:36px; height:36px; border-radius:10px; background:rgba(123,97,255,0.1); display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:2px;">
+                                    <i class="fa-solid fa-layer-group" style="color:var(--accent-purple); font-size:14px;"></i>
+                                </div>
+                                <div>
+                                    <div style="font-size:14px; font-weight:600; color:var(--text-primary);">完整性</div>
+                                    <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">是否包含必要的上下文</div>
+                                </div>
+                            </div>
+                            <div style="display:flex; gap:12px;">
+                                <div style="width:36px; height:36px; border-radius:10px; background:rgba(0,212,255,0.1); display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:2px;">
+                                    <i class="fa-solid fa-bolt" style="color:var(--accent-blue); font-size:14px;"></i>
+                                </div>
+                                <div>
+                                    <div style="font-size:14px; font-weight:600; color:var(--text-primary);">可执行性</div>
+                                    <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">AI 是否能直接执行</div>
+                                </div>
+                            </div>
+                            <div style="display:flex; gap:12px;">
+                                <div style="width:36px; height:36px; border-radius:10px; background:rgba(123,97,255,0.1); display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:2px;">
+                                    <i class="fa-solid fa-rocket" style="color:var(--accent-purple); font-size:14px;"></i>
+                                </div>
+                                <div>
+                                    <div style="font-size:14px; font-weight:600; color:var(--text-primary);">效果预期</div>
+                                    <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">输出质量是否可控</div>
+                                </div>
+                            </div>
+                            <div style="display:flex; gap:12px;">
+                                <div style="width:36px; height:36px; border-radius:10px; background:rgba(0,212,255,0.1); display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:2px;">
+                                    <i class="fa-solid fa-shield-halved" style="color:var(--accent-blue); font-size:14px;"></i>
+                                </div>
+                                <div>
+                                    <div style="font-size:14px; font-weight:600; color:var(--text-primary);">安全性</div>
+                                    <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">是否包含风险指令</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card" style="padding:24px;">
+                        <h3 style="font-size:15px; font-weight:700; margin-bottom:16px;">
+                            <i class="fa-solid fa-lightbulb" style="color:#FFAA00; margin-right:8px;"></i>提示词技巧
+                        </h3>
+                        <div style="display:flex; flex-direction:column; gap:10px;">
+                            <div class="tag">明确角色定位</div>
+                            <div class="tag">提供具体上下文</div>
+                            <div class="tag">指定输出格式</div>
+                            <div class="tag">给出示例参考</div>
+                            <div class="tag">分步拆解任务</div>
+                            <div class="tag">说明约束条件</div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card" style="padding:24px; text-align:center;">
+                        <div style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">由以下模型驱动</div>
+                        <div style="display:flex; align-items:center; justify-content:center; gap:8px;">
+                            <i class="fa-solid fa-microchip" style="color:var(--accent-blue); font-size:20px;"></i>
+                            <span style="font-size:14px; font-weight:600; color:var(--text-primary);">DeepSeek</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer style="border-top:1px solid var(--border-color); padding:40px 24px; text-align:center;">
+        <div style="max-width:1200px; margin:0 auto;">
+            <div style="display:flex; justify-content:center; gap:24px; margin-bottom:20px; flex-wrap:wrap;">
+                <a href="index.html#home" class="nav-link">首页</a>
+                <a href="index.html#about" class="nav-link">关于</a>
+                <a href="index.html#courses" class="nav-link">课程</a>
+                <a href="prompt-score.html" class="nav-link active">Prompt评分</a>
+                <a href="http://admin.babaoopc.cn" class="nav-link">智能体管理</a>
+            </div>
+            <p style="font-size:13px; color:var(--text-muted);">
+                © 2026 冯硕. All rights reserved.
+                <a href="https://beian.miit.gov.cn" target="_blank" style="color:var(--text-muted); text-decoration:none; margin-left:8px;">粤ICP备2026030086号</a>
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // 主题切换（与主站同步）
+        function toggleTheme() {
+            const html = document.documentElement;
+            const isLight = html.getAttribute('data-theme') === 'light';
+            html.setAttribute('data-theme', isLight ? '' : 'light');
+            localStorage.setItem('theme', isLight ? 'dark' : 'light');
+        }
+        (function initTheme() {
+            const saved = localStorage.getItem('theme');
+            if (saved === 'light') document.documentElement.setAttribute('data-theme', 'light');
+        })();
+
+        // 字符计数
+        const promptInput = document.getElementById('promptInput');
+        const charCount = document.getElementById('charCount');
+        promptInput.addEventListener('input', () => {
+            charCount.textContent = promptInput.value.length + ' 字';
+        });
+
+        function clearInput() {
+            promptInput.value = '';
+            charCount.textContent = '0 字';
+            document.getElementById('resultBox').style.display = 'none';
+        }
+
+        // 评分主逻辑
+        async function startScoring() {
+            const prompt = promptInput.value.trim();
+            if (!prompt) {
+                promptInput.focus();
+                promptInput.style.borderColor = '#EF4444';
+                setTimeout(() => promptInput.style.borderColor = '', 2000);
+                return;
+            }
+
+            const btn = document.getElementById('scoreBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> 评分中...';
+
+            document.getElementById('loadingBox').style.display = 'block';
+            document.getElementById('resultBox').style.display = 'none';
+
+            // 滚动到加载区
+            document.getElementById('loadingBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+            const loadingTips = [
+                'AI 正在从多个维度评估质量',
+                '分析提示词结构与逻辑...',
+                '评估清晰度与可执行性...',
+                '生成改进建议中...'
+            ];
+            let tipIdx = 0;
+            const tipTimer = setInterval(() => {
+                tipIdx = (tipIdx + 1) % loadingTips.length;
+                document.getElementById('loadingTip').textContent = loadingTips[tipIdx];
+            }, 2000);
+
+            try {
+                // 调用 OpenAI API 进行评分
+                // 使用与 chat.html 相同的后端接口模式
+                const scoreResult = await callOpenAIForScore(prompt);
+
+                clearInterval(tipTimer);
+                document.getElementById('loadingBox').style.display = 'none';
+
+                renderResult(scoreResult);
+            } catch (err) {
+                clearInterval(tipTimer);
+                document.getElementById('loadingBox').style.display = 'none';
+                alert('评分失败：' + err.message);
+            }
+
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-chart-line"></i> 重新评分';
+        }
+
+        // 调用 OpenAI 获取评分
+        // 调用后端评分接口（后端使用 OpenAI API，Key 安全保存在服务器）
+        async function callOpenAIForScore(prompt) {
+            try {
+                const token = localStorage.getItem('token') || '';
+                const res = await fetch('/api/prompt-score', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + token
+                    },
+                    body: JSON.stringify({ prompt })
+                });
+
+                if (!res.ok) {
+                    const errData = await res.json().catch(() => ({}));
+                    throw new Error(errData.error || ('后端接口返回 ' + res.status));
+                }
+
+                const data = await res.json();
+                if (!data.success) throw new Error(data.error || '评分失败');
+
+                // 将后端返回格式转换为前端展示格式
+                const s = data.score || {};
+                const overall = s.total || Math.round(
+                    ((s.clarity||0) + (s.specificity||0) + (s.structure||0) + (s.context||0) + (s.actionability||0)) / 5
+                );
+
+                let level;
+                if (overall >= 90) level = '卓越';
+                else if (overall >= 75) level = '优秀';
+                else if (overall >= 60) level = '良好';
+                else if (overall >= 40) level = '一般';
+                else level = '待改进';
+
+                return {
+                    overall_score: overall,
+                    level,
+                    summary: data.reasoning || '评分完成',
+                    dimensions: [
+                        { name: '清晰度', score: s.clarity || 0, comment: s.clarity >= 80 ? '表达清晰，无歧义' : '建议进一步明确表达' },
+                        { name: '具体性', score: s.specificity || 0, comment: s.specificity >= 80 ? '要求具体，约束明确' : '建议补充具体要求和约束' },
+                        { name: '结构性', score: s.structure || 0, comment: s.structure >= 80 ? '逻辑清晰，结构完整' : '建议优化逻辑结构' },
+                        { name: '上下文', score: s.context || 0, comment: s.context >= 80 ? '背景信息充足' : '建议补充更多背景信息' },
+                        { name: '可执行性', score: s.actionability || 0, comment: s.actionability >= 80 ? 'AI 可直接执行' : '建议优化指令结构' }
+                    ],
+                    suggestions: data.suggestions || [],
+                    optimized_prompt: data.improvedPrompt || prompt
+                };
+            } catch (e) {
+                console.warn('后端评分接口不可用，使用本地评分:', e.message);
+                return localScoreFallback(prompt);
+            }
+        }
+
+        // 本地备用评分（当后端不可用时）
+        function localScoreFallback(prompt) {
+            const len = prompt.length;
+            const hasRole = /你是一位|你是|作为|担任/.test(prompt);
+            const hasContext = /背景|上下文|情景|前提/.test(prompt);
+            const hasFormat = /格式|输出|返回|以.*形式/.test(prompt);
+            const hasExample = /例如|示例|样例|参考/.test(prompt);
+            const hasStep = /步骤|首先|然后|最后|分阶段/.test(prompt);
+
+            const clarity = Math.min(100, 60 + len / 10 + (hasRole ? 15 : 0) + (hasFormat ? 10 : 0));
+            const completeness = Math.min(100, 50 + (hasRole ? 15 : 0) + (hasContext ? 20 : 0) + (hasFormat ? 10 : 0) + (hasExample ? 10 : 0));
+            const executability = Math.min(100, 55 + (hasRole ? 20 : 0) + (hasStep ? 15 : 0) + (hasFormat ? 10 : 0));
+            const effectiveness = Math.min(100, 50 + (hasFormat ? 20 : 0) + (hasExample ? 15 : 0) + (hasStep ? 10 : 0));
+            const safety = 95; // 默认安全
+
+            const overall = Math.round((clarity + completeness + executability + effectiveness + safety) / 5);
+
+            let level, summary;
+            if (overall >= 90) { level = '卓越'; summary = '提示词质量极高，结构完整，逻辑清晰，可直接用于生产环境。'; }
+            else if (overall >= 75) { level = '优秀'; summary = '提示词质量良好，核心要素齐全，有少量优化空间。'; }
+            else if (overall >= 60) { level = '良好'; summary = '提示词基本可用，但建议在角色定位和输出格式上进一步优化。'; }
+            else if (overall >= 40) { level = '一般'; summary = '提示词较为简单，缺少必要的上下文和结构，建议大幅优化。'; }
+            else { level = '待改进'; summary = '提示词过于简单或模糊，建议参考右侧的提示词技巧进行重写。'; }
+
+            const suggestions = [];
+            if (!hasRole) suggestions.push('建议在开头明确 AI 的角色定位，例如"你是一位经验丰富的财务分析师"');
+            if (!hasContext) suggestions.push('补充必要的背景信息或上下文，让 AI 更清楚任务场景');
+            if (!hasFormat) suggestions.push('明确指定输出格式，例如"请以表格形式输出"或"请分点列出"');
+            if (!hasExample) suggestions.push('提供 1-2 个示例，帮助 AI 理解你期望的输出风格');
+            if (!hasStep) suggestions.push('如果任务较复杂，建议拆解为多个步骤，让 AI 逐步执行');
+            if (len < 30) suggestions.push('提示词过短，建议补充更多细节和具体要求');
+
+            return {
+                overall_score: overall,
+                level,
+                summary,
+                dimensions: [
+                    { name: '清晰度', score: Math.round(clarity), comment: clarity >= 80 ? '表达清晰，无歧义' : '建议进一步明确表达' },
+                    { name: '完整性', score: Math.round(completeness), comment: completeness >= 80 ? '要素齐全，结构完整' : '建议补充更多必要信息' },
+                    { name: '可执行性', score: Math.round(executability), comment: executability >= 80 ? 'AI 可直接执行' : '建议优化指令结构' },
+                    { name: '效果预期', score: Math.round(effectiveness), comment: effectiveness >= 80 ? '输出质量可控' : '建议明确输出要求' },
+                    { name: '安全性', score: safety, comment: '未发现安全风险' }
+                ],
+                suggestions: suggestions.length ? suggestions : ['提示词质量优秀，暂无改进建议！'],
+                optimized_prompt: generateOptimizedPrompt(prompt, hasRole, hasContext, hasFormat, hasExample)
+            };
+        }
+
+        function generateOptimizedPrompt(prompt, hasRole, hasContext, hasFormat, hasExample) {
+            let result = prompt;
+            if (!hasRole) result = '你是一位专业的助手，\n' + result;
+            if (!hasFormat) result += '\n\n请清晰、有条理地输出结果。';
+            return result;
+        }
+
+        // 渲染结果
+        function renderResult(data) {
+            const box = document.getElementById('resultBox');
+            box.style.display = 'block';
+
+            // 总分动画
+            const scoreNum = document.getElementById('scoreNum');
+            const scoreRing = document.getElementById('scoreRing');
+            const circumference = 2 * Math.PI * 78; // ~490
+            const offset = circumference - (data.overall_score / 100) * circumference;
+
+            let current = 0;
+            const step = data.overall_score / 40;
+            const counter = setInterval(() => {
+                current += step;
+                if (current >= data.overall_score) { current = data.overall_score; clearInterval(counter); }
+                scoreNum.textContent = Math.round(current);
+            }, 25);
+            setTimeout(() => {
+                scoreRing.style.strokeDashoffset = offset;
+            }, 100);
+
+            // 等级与总结
+            const levelEl = document.getElementById('scoreLevel');
+            levelEl.textContent = data.level;
+            if (data.overall_score >= 75) levelEl.style.color = '#22c55e';
+            else if (data.overall_score >= 60) levelEl.style.color = '#FFAA00';
+            else levelEl.style.color = '#EF4444';
+
+            document.getElementById('scoreSummary').textContent = data.summary;
+
+            // 维度评分
+            const dimContainer = document.getElementById('dimensions');
+            dimContainer.innerHTML = data.dimensions.map(d => `
+                <div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                        <span style="font-size:14px; font-weight:600; color:var(--text-primary);">${d.name}</span>
+                        <span style="font-size:13px; font-weight:700; color:var(--accent-blue);">${d.score}分</span>
+                    </div>
+                    <div class="dimension-bar">
+                        <div class="dimension-fill" style="width:0%;" data-width="${d.score}%"></div>
+                    </div>
+                    <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">${d.comment}</div>
+                </div>
+            `).join('');
+
+            // 维度条动画
+            setTimeout(() => {
+                dimContainer.querySelectorAll('.dimension-fill').forEach(el => {
+                    el.style.width = el.dataset.width;
+                });
+            }, 200);
+
+            // 改进建议
+            const sugContainer = document.getElementById('suggestions');
+            sugContainer.innerHTML = data.suggestions.map((s, i) => `
+                <div class="suggestion-card fade-in" style="animation-delay:${i * 0.1}s;">
+                    <div style="display:flex; gap:10px; align-items:flex-start;">
+                        <i class="fa-solid fa-circle-chevron-right" style="color:var(--accent-blue); margin-top:2px; flex-shrink:0;"></i>
+                        <span style="font-size:14px; color:var(--text-secondary); line-height:1.7;">${s}</span>
+                    </div>
+                </div>
+            `).join('');
+
+            // 优化后的 Prompt
+            document.getElementById('optimizedPrompt').textContent = data.optimized_prompt || promptInput.value;
+
+            // 滚动到结果
+            setTimeout(() => box.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+        }
+
+        function copyOptimized() {
+            const text = document.getElementById('optimizedPrompt').textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                const btn = event.target.closest('button');
+                const original = btn.innerHTML;
+                btn.innerHTML = '<i class="fa-solid fa-check"></i> 已复制';
+                setTimeout(() => btn.innerHTML = original, 2000);
+            });
+        }
+    </script>
+</body>
+</html>

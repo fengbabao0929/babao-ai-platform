@@ -11,6 +11,8 @@ const app = express()
 const PORT = 3000
 const JWT_SECRET='baba0-...prod'
 const COZE_PAT = process.env.COZE_PAT || 'pat_gt2YV4D56mc6el4fmxIOsaT8aST08tigv060j7KcNDjXMqaFD6ghqioHInCYh1O1'
+const DEEPSEEK_API_KEY = process.env.DEEPSEEK_API_KEY || 'sk-5d451f28ab2747cea4d124ceecb64404'
+const DEEPSEEK_BASE_URL = process.env.DEEPSEEK_BASE_URL || 'https://api.deepseek.com'
 
 // 初始化 Coze 客户端
 const coze = new CozeAPI({
@@ -147,11 +149,50 @@ app.post('/api/login', (req, res) => {
   })
 })
 
-// 获取智能体列表
+// 获取智能体列表（按用户可见系列过滤）
 app.get('/api/agents', auth, (req, res) => {
-  db.all('SELECT id, name, icon, description, bot_id, prompt FROM agents ORDER BY id', [], (err, rows) => {
+  // 先查用户的 visible_series
+  db.get('SELECT visible_series FROM users WHERE id = ?', [req.user.userId], (err, user) => {
     if (err) return res.status(500).json({ error: err.message })
-    res.json({ success: true, agents: rows })
+    
+    let series = (user && user.visible_series) || '1'
+    // 解析可见系列，如 "1,2" → [100, 199, 200, 299]
+    const ranges = []
+    const parts = series.split(',').map(s => s.trim()).filter(Boolean)
+    parts.forEach(p => {
+      const n = parseInt(p)
+      if (n === 1) ranges.push([100, 199])
+      else if (n === 2) ranges.push([200, 299])
+      else if (n === 3) ranges.push([300, 399])
+    })
+    
+    // 如果管理员没设 visible_series，看全部
+    if (ranges.length === 0 && user && user.role === 'admin') {
+      db.all('SELECT id, name, icon, description, bot_id, prompt FROM agents ORDER BY id', [], (err, rows) => {
+        if (err) return res.status(500).json({ error: err.message })
+        res.json({ success: true, agents: rows })
+      })
+      return
+    }
+    
+    if (ranges.length === 0) {
+      // 默认只显示1xx
+      db.all('SELECT id, name, icon, description, bot_id, prompt FROM agents WHERE id >= 100 AND id < 200 ORDER BY id', [], (err, rows) => {
+        if (err) return res.status(500).json({ error: err.message })
+        res.json({ success: true, agents: rows })
+      })
+      return
+    }
+    
+    // 构建 WHERE 子句
+    const conditions = ranges.map(r => '(id >= ? AND id < ?)').join(' OR ')
+    const params = ranges.flat()
+    const sql = `SELECT id, name, icon, description, bot_id, prompt FROM agents WHERE ${conditions} ORDER BY id`
+    
+    db.all(sql, params, (err, rows) => {
+      if (err) return res.status(500).json({ error: err.message })
+      res.json({ success: true, agents: rows })
+    })
   })
 })
 
@@ -189,7 +230,7 @@ app.get('/api/profile', auth, (req, res) => {
 
 // 获取所有用户列表
 app.get('/api/admin/users', auth, adminAuth, (req, res) => {
-  db.all(`SELECT id, username, phone, role, membership_type, membership_expires, membership_active, created_at
+  db.all(`SELECT id, username, phone, role, membership_type, membership_expires, membership_active, visible_series, created_at
           FROM users ORDER BY created_at DESC`, [], (err, rows) => {
     if (err) return res.status(500).json({ success: false, error: err.message })
     
@@ -246,6 +287,24 @@ app.put('/api/admin/users/:id/password', auth, adminAuth, (req, res) => {
   
   const hash = bcrypt.hashSync(password, 10)
   db.run('UPDATE users SET password = ? WHERE id = ?', [hash, req.params.id], function(err) {
+    if (err) return res.status(500).json({ success: false, error: err.message })
+    res.json({ success: true, changes: this.changes })
+  })
+})
+
+// 更新用户可见智能体系列
+app.put('/api/admin/users/:id/visible-series', auth, adminAuth, (req, res) => {
+  const { visible_series } = req.body
+  // 校验：只能是 "1", "2", "3" 的逗号组合
+  if (!visible_series) return res.status(400).json({ success: false, error: 'visible_series 不能为空' })
+  const parts = visible_series.split(',').map(s => s.trim()).filter(Boolean)
+  for (const p of parts) {
+    if (!['1', '2', '3'].includes(p)) {
+      return res.status(400).json({ success: false, error: '仅允许系列值: 1, 2, 3' })
+    }
+  }
+  
+  db.run('UPDATE users SET visible_series = ? WHERE id = ?', [parts.join(','), req.params.id], function(err) {
     if (err) return res.status(500).json({ success: false, error: err.message })
     res.json({ success: true, changes: this.changes })
   })
@@ -323,7 +382,7 @@ app.get('/api/history', auth, (req, res) => {
   if (!bot_id) return res.status(400).json({ success: false, error: '缺少 bot_id 参数' })
   
   db.all(
-    'SELECT id, role, content, created_at FROM chat_history WHERE user_id = ? AND bot_id = ? ORDER BY created_at ASC',
+    'SELECT id, msg_id, role, content, feedback, created_at FROM chat_history WHERE user_id = ? AND bot_id = ? ORDER BY created_at ASC',
     [req.user.userId, bot_id],
     (err, rows) => {
       if (err) return res.status(500).json({ success: false, error: err.message })
@@ -352,7 +411,7 @@ app.post('/api/history', auth, (req, res) => {
 app.delete('/api/history', auth, (req, res) => {
   const { bot_id } = req.query
   if (!bot_id) return res.status(400).json({ success: false, error: '缺少 bot_id 参数' })
-  
+
   db.run(
     'DELETE FROM chat_history WHERE user_id = ? AND bot_id = ?',
     [req.user.userId, bot_id],
@@ -363,10 +422,29 @@ app.delete('/api/history', auth, (req, res) => {
   )
 })
 
+  // 提交对话反馈
+  app.post('/api/history/feedback', auth, (req, res) => {
+    const { msg_id, feedback } = req.body
+    if (!msg_id || feedback === undefined) return res.status(400).json({ success: false, error: '缺少 msg_id 或 feedback' })
+    const val = parseInt(feedback)
+    if (![1, 0, -1].includes(val)) return res.status(400).json({ success: false, error: 'feedback 值无效' })
+
+    // 同时支持 msg_id 和 id（数字）两种格式
+    const col = isNaN(msg_id) ? 'msg_id' : 'id'
+    db.run(
+      'UPDATE chat_history SET feedback = ? WHERE ' + col + ' = ? AND user_id = ?',
+      [val, msg_id, req.user.userId],
+      function(err) {
+        if (err) return res.status(500).json({ success: false, error: '更新失败' })
+        if (this.changes === 0) return res.status(404).json({ success: false, error: '消息不存在' })
+        res.json({ success: true })
+      }
+    )
+  })
 // ============ 流式对话（使用官方 Coze SDK chat.stream） ============
 app.post('/api/chat/:agentId', auth, async (req, res) => {
   const { agentId } = req.params
-  const { message, conversation_id, file_id } = req.body
+  const { message, conversation_id, file_id, regenerated_from } = req.body
 
   if (!message && !file_id) return res.status(400).json({ error: '消息或文件不能为空' })
 
@@ -423,11 +501,12 @@ app.post('/api/chat/:agentId', auth, async (req, res) => {
         }
 
         // 使用官方 SDK chat.stream()
+        // 重新生成时：不传 conversation_id，让 Coze 新建对话（避免旧回复干扰）
         const stream = await coze.chat.stream({
           bot_id: agent.bot_id,
           user_id: `user_${user.id}`,
           additional_messages,
-          ...(conversation_id ? { conversation_id } : {})
+          ...(conversation_id && !regenerated_from ? { conversation_id } : {})
         })
 
         let fullContent = ''
@@ -465,9 +544,9 @@ app.post('/api/chat/:agentId', auth, async (req, res) => {
           else if (part.event === ChatEventType.CONVERSATION_CHAT_COMPLETED) {
             const chatData = part.data
             if (chatData?.usage) {
-              promptTokens = chatData.usage.prompt_tokens || 0
-              completionTokens = chatData.usage.completion_tokens || 0
-              totalTokens = chatData.usage.total_tokens || 0
+              promptTokens = chatData.usage.input_count || 0
+              completionTokens = chatData.usage.output_count || 0
+              totalTokens = chatData.usage.token_count || 0
             }
           }
           else if (part.event === ChatEventType.ERROR) {
@@ -487,7 +566,15 @@ app.post('/api/chat/:agentId', auth, async (req, res) => {
           )
         }
 
-        res.write(`data: ${JSON.stringify({ type: 'done', conversation_id: convId, full_content: fullContent })}\n\n`)
+        // 保存 AI 回复到 chat_history，生成 msg_id 返回给前端
+        const aiMsgId = 'msg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)
+        db.run(
+          'INSERT INTO chat_history (user_id, bot_id, role, content, regenerated_from, msg_id) VALUES (?, ?, ?, ?, ?, ?)',
+          [user.id, agent.bot_id, 'assistant', fullContent, regenerated_from || null, aiMsgId],
+          function(err) { if (err) console.error('Save AI msg error:', err) }
+        )
+
+        res.write(`data: ${JSON.stringify({ type: 'done', conversation_id: convId, full_content: fullContent, msg_id: aiMsgId })}\n\n`)
         res.end()
 
       } catch (err) {
@@ -496,6 +583,141 @@ app.post('/api/chat/:agentId', auth, async (req, res) => {
         res.end()
       }
     })
+  })
+})
+
+// ========== 管理员：数据统计 ==========
+
+// 总览统计
+app.get('/api/admin/stats/overview', auth, adminAuth, (req, res) => {
+  const now = new Date()
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0]
+  
+  db.serialize(() => {
+    const result = {}
+    const queries = [
+      // 总用户数
+      `SELECT COUNT(*) as total FROM users WHERE role != 'admin'`,
+      // 本月活跃用户（有对话）
+      `SELECT COUNT(DISTINCT user_id) as active FROM chat_history WHERE created_at >= '${monthStart}'`,
+      // 总对话次数
+      `SELECT COUNT(*) as total_msgs FROM chat_history WHERE role = 'user'`,
+      // 本月对话次数
+      `SELECT COUNT(*) as month_msgs FROM chat_history WHERE role = 'user' AND created_at >= '${monthStart}'`,
+      // 总Token消耗
+      `SELECT COALESCE(SUM(total_tokens), 0) as total_tokens, COALESCE(SUM(prompt_tokens), 0) as prompt_tokens, COALESCE(SUM(completion_tokens), 0) as completion_tokens FROM usage_logs`,
+      // 本月Token消耗
+      `SELECT COALESCE(SUM(total_tokens), 0) as month_tokens FROM usage_logs WHERE created_at >= '${monthStart}'`
+    ]
+    
+    let done = 0
+    const total = queries.length
+    
+    // 总用户数
+    db.get(queries[0], (err, row) => {
+      result.total_users = row ? row.total : 0
+      if (++done === total) sendResult()
+    })
+    // 本月活跃用户
+    db.get(queries[1], (err, row) => {
+      result.monthly_active_users = row ? row.active : 0
+      if (++done === total) sendResult()
+    })
+    // 总对话次数
+    db.get(queries[2], (err, row) => {
+      result.total_messages = row ? row.total_msgs : 0
+      if (++done === total) sendResult()
+    })
+    // 本月对话次数
+    db.get(queries[3], (err, row) => {
+      result.monthly_messages = row ? row.month_msgs : 0
+      if (++done === total) sendResult()
+    })
+    // 总Token
+    db.get(queries[4], (err, row) => {
+      result.total_tokens = row ? row.total_tokens : 0
+      result.total_prompt_tokens = row ? row.prompt_tokens : 0
+      result.total_completion_tokens = row ? row.completion_tokens : 0
+      if (++done === total) sendResult()
+    })
+    // 本月Token
+    db.get(queries[5], (err, row) => {
+      result.monthly_tokens = row ? row.month_tokens : 0
+      if (++done === total) sendResult()
+    })
+    
+    function sendResult() {
+      res.json({ success: true, data: result })
+    }
+  })
+})
+
+// 用户Token用量排行
+app.get('/api/admin/stats/user-usage', auth, adminAuth, (req, res) => {
+  const limit = parseInt(req.query.limit) || 20
+  db.all(`
+    SELECT u.id, u.username, u.phone,
+           COALESCE(SUM(ul.total_tokens), 0) as total_tokens,
+           COALESCE(SUM(ul.prompt_tokens), 0) as prompt_tokens,
+           COALESCE(SUM(ul.completion_tokens), 0) as completion_tokens,
+           COUNT(DISTINCT ul.conversation_id) as conversations,
+           COUNT(ul.id) as api_calls,
+           MAX(ul.created_at) as last_used
+    FROM users u
+    LEFT JOIN usage_logs ul ON u.id = ul.user_id
+    WHERE u.role != 'admin'
+    GROUP BY u.id
+    ORDER BY total_tokens DESC
+    LIMIT ?
+  `, [limit], (err, rows) => {
+    if (err) return res.status(500).json({ error: err.message })
+    res.json({ success: true, data: rows })
+  })
+})
+
+// 智能体使用排行
+app.get('/api/admin/stats/agent-usage', auth, adminAuth, (req, res) => {
+  db.all(`
+    SELECT a.id, a.name,
+           COUNT(DISTINCT ch.user_id) as unique_users,
+           COUNT(ch.id) as message_count,
+           COALESCE(SUM(ul.total_tokens), 0) as total_tokens
+    FROM agents a
+    LEFT JOIN chat_history ch ON ch.bot_id = a.bot_id
+    LEFT JOIN usage_logs ul ON ul.agent_id = a.id
+    GROUP BY a.id
+    ORDER BY message_count DESC
+  `, [], (err, rows) => {
+    if (err) return res.status(500).json({ error: err.message })
+    res.json({ success: true, data: rows })
+  })
+})
+
+// 最近用户对话内容（选题）
+app.get('/api/admin/stats/recent-messages', auth, adminAuth, (req, res) => {
+  const limit = parseInt(req.query.limit) || 30
+  const agentId = req.query.agent_id
+  
+  let sql = `
+    SELECT ch.id, ch.user_id, u.username, u.phone, ch.bot_id, a.name as agent_name, ch.content, ch.created_at
+    FROM chat_history ch
+    LEFT JOIN users u ON ch.user_id = u.id
+    LEFT JOIN agents a ON ch.bot_id = a.id
+    WHERE ch.role = 'user'
+  `
+  let params = []
+  
+  if (agentId) {
+    sql += ` AND a.id = ?`
+    params.push(agentId)
+  }
+  
+  sql += ` ORDER BY ch.created_at DESC LIMIT ?`
+  params.push(limit)
+  
+  db.all(sql, params, (err, rows) => {
+    if (err) return res.status(500).json({ error: err.message })
+    res.json({ success: true, data: rows })
   })
 })
 
@@ -512,6 +734,80 @@ app.get('/api/usage', auth, (req, res) => {
     if (err) return res.status(500).json({ error: err.message })
     res.json({ success: true, usage: rows })
   })
+})
+
+// Prompt 评分接口（调用 OpenAI，API Key 安全保存在后端）
+app.post('/api/prompt-score', async (req, res) => {
+  const { prompt } = req.body
+  if (!prompt || !prompt.trim()) {
+    return res.status(400).json({ error: '请输入提示词' })
+  }
+
+  try {
+    const systemPrompt = `你是一位专业的 Prompt 工程师。请对用户输入的提示词进行评分（满分100分），并从以下5个维度给出分数和理由：
+1. 清晰度（clarity）：表达是否清晰明确
+2. 具体性（specificity）：是否包含具体要求和约束
+3. 结构性（structure）：是否有良好的逻辑结构
+4. 上下文（context）：是否提供了足够的背景信息
+5. 可执行性（actionability）：是否能直接用于生成高质量结果
+
+请以 JSON 格式返回，格式如下：
+{
+  "score": {
+    "total": 总分(0-100),
+    "clarity": 分数(0-100),
+    "specificity": 分数(0-100),
+    "structure": 分数(0-100),
+    "context": 分数(0-100),
+    "actionability": 分数(0-100)
+  },
+  "reasoning": "总体评分理由（100字以内）",
+  "suggestions": ["改进建议1", "改进建议2", "改进建议3"],
+  "improvedPrompt": "优化后的提示词（保留原意，补充缺失要素）"
+}`
+
+    const response = await fetch(`${DEEPSEEK_BASE_URL}/v1/chat/completions`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${DEEPSEEK_API_KEY}`
+      },
+      body: JSON.stringify({
+        model: 'deepseek-chat',
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: prompt }
+        ],
+        temperature: 0.3,
+        max_tokens: 1000
+      })
+    })
+
+    if (!response.ok) {
+      const errText = await response.text()
+      console.error('OpenAI API 错误:', errText)
+      return res.status(500).json({ error: 'OpenAI API 调用失败', detail: errText })
+    }
+
+    const data = await response.json()
+    const content = data.choices?.[0]?.message?.content || ''
+
+    // 尝试解析 JSON
+    let result
+    try {
+      // 提取 JSON（可能包含在 ```json 代码块中）
+      const jsonMatch = content.match(/\{[\s\S]*\}/)
+      result = JSON.parse(jsonMatch ? jsonMatch[0] : content)
+    } catch (e) {
+      console.error('解析 OpenAI 返回失败:', e, content)
+      return res.status(500).json({ error: '评分结果解析失败', raw: content })
+    }
+
+    res.json({ success: true, ...result })
+  } catch (err) {
+    console.error('Prompt 评分接口错误:', err)
+    res.status(500).json({ error: '服务器内部错误', detail: err.message })
+  }
 })
 
 // 健康检查
